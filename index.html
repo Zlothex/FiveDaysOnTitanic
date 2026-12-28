@@ -79,6 +79,48 @@ h1,h2,h3{font-family:Limelight,Georgia,serif;font-weight:400;margin:0;line-heigh
 .padfocus{outline:4px solid var(--gold)!important;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .tasks{display:grid;gap:6px;margin:6px 0 12px}.tasks h3{margin:0}.task{display:flex;align-items:center;gap:8px;font-weight:700}.task i{font-style:normal;width:18px}.task span{flex:1}.task.ok{opacity:.55}.task button{padding:6px 10px;font-size:14px}
+
+/* 1912 teması: pirinç çerçeve, lacivert mine */
+:root{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--brass:#d7a04a;--enamel:radial-gradient(circle at 50% 30%,#2b6670,#0e3a44 55%,#07242c)}
+#hud{padding-left:calc(10px + var(--sl));padding-right:calc(10px + var(--sr))}
+#stat{background:linear-gradient(#124450,#082a33);border:1.5px solid var(--brass);box-shadow:0 0 0 3px rgba(7,36,44,.75),0 4px 12px rgba(0,0,0,.35);border-radius:8px}
+#goal{left:calc(10px + var(--sl));background:linear-gradient(#fbf5e4,#efe3c4);border:1.5px solid var(--brass);box-shadow:0 4px 12px rgba(0,0,0,.3);border-radius:8px}
+#btns{gap:8px}
+#btns button{width:46px;height:46px;min-height:46px;padding:0;border-radius:50%;font-size:0;position:relative;background:var(--enamel);border:2px solid var(--brass);box-shadow:0 0 0 2px #07242c,0 4px 10px rgba(0,0,0,.45)}
+#btns button::before{content:"";position:absolute;inset:9px;background:#f6e3b4;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+#btns button:active{transform:translateY(1px);filter:brightness(1.35)}
+#bmap{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M3%206l6-2%206%202%206-2v14l-6%202-6-2-6%202zM9%204v14M15%206v14%27/%3E%3C/svg%3E")}
+#bjour{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%206c-2-2-6-2-9-1v14c3-1%207-1%209%201%202-2%206-2%209-1V5c-3-1-7-1-9%201zM12%206v14%27/%3E%3C/svg%3E")}
+#bsnd{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%209h4l5-4v14l-5-4H4zM16%209c1.5%201.5%201.5%204.5%200%206M19%206.500c3%203%203%208%200%2011%27/%3E%3C/svg%3E")}
+#bset{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%277%27/%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%272.500%27/%3E%3Cpath%20d%3D%27M12%202v3M12%2019v3M2%2012h3M19%2012h3M4.900%204.900l2.100%202.100M17%2017l2.100%202.100M19.100%204.900L17%207M7%2017l-2.100%202.100%27/%3E%3C/svg%3E")}
+#bsnd.off{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%209h4l5-4v14l-5-4H4zM16%209.500l5%205M21%209.500l-5%205%27/%3E%3C/svg%3E")}
+#pad{padding:0 calc(14px + var(--sr)) 0 calc(14px + var(--sl))}
+#pad div{gap:14px}
+#pad button{width:72px;height:72px;border-radius:50%;background:var(--enamel);border:3px solid var(--brass);box-shadow:inset 0 0 0 3px #07242c,inset 0 0 0 4px rgba(246,227,180,.45),0 5px 12px rgba(0,0,0,.45);opacity:.93}
+#pad svg{width:32px;height:32px;fill:none;stroke:#f6e3b4;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+#pad button.on{background:radial-gradient(circle at 50% 30%,#ffe2a0,#d7a04a 60%,#a8741f);transform:scale(.94)}#pad button.on svg{stroke:#07242c}
+#act{background:linear-gradient(#d9513a,#a82f1d);border:2px solid var(--brass);border-radius:999px;box-shadow:0 0 0 2px #5a170c,0 6px 14px rgba(0,0,0,.45);padding:12px 24px}
+.go{background:linear-gradient(#d9513a,#a82f1d);box-shadow:inset 0 0 0 1.5px rgba(246,227,180,.7),0 4px 10px rgba(0,0,0,.3)}
+.alt{background:linear-gradient(#22646d,#124049);box-shadow:inset 0 0 0 1.5px rgba(215,160,74,.75)}
+#box,#dlg{border:2px solid var(--brass);box-shadow:inset 0 0 0 3px var(--paper),inset 0 0 0 4px rgba(215,160,74,.6),0 12px 40px rgba(0,0,0,.5)}
+@media(orientation:landscape){
+ .touch #act{left:auto;transform:none;right:calc(14px + var(--sr));bottom:calc(100px + var(--sb));max-width:40vw}
+}
+@media(max-height:440px){
+ #goal{left:calc(10px + var(--sl));top:calc(96px + var(--st));max-width:270px;font-size:14px;padding:4px 9px}
+ #btns{flex-direction:row}#night{top:calc(10px + var(--st));font-size:16px}
+ #pad{bottom:calc(8px + var(--sb))}#pad button{width:66px;height:66px}
+ .touch #act{bottom:calc(84px + var(--sb))}
+ #dlg{max-height:calc(100% - 12px)}#dtop{grid-template-columns:66px 1fr}#dtop canvas{width:66px;height:74px}
+ #modal{padding:8px}#box{padding:12px 16px}#box h2{font-size:21px}#box p{margin:2px 0 6px}
+ .big{min-height:64px}.track{height:40px;margin:6px 0}.lanes{height:36vh}.lb button{height:52px}.fires button{height:56px}
+ #title{padding:10px 16px}#title h1{font-size:44px}#title p{margin-top:4px;font-size:16px}#tb{gap:6px}
+ #pick{padding:10px;gap:8px;align-content:start}#pick h2{font-size:23px}#pc{width:min(620px,100%)}#pc canvas{height:110px;object-fit:cover}#pc h3{font-size:18px;padding-top:6px}#pc span{font-size:14px}
+}
+#rotate{position:fixed;inset:0;z-index:60;display:none;place-content:center;justify-items:center;gap:16px;padding:24px;text-align:center;background:radial-gradient(circle at 50% 35%,#17535a,#07242c);color:var(--paper)}
+#rotate h2{font-size:28px}#rotate i{width:60px;height:104px;border:4px solid var(--brass);border-radius:12px;animation:turn 2.2s ease-in-out infinite}
+@keyframes turn{0%,20%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@media(orientation:portrait) and (pointer:coarse) and (max-width:600px){body:not(.upright) #rotate{display:grid}}
 </style>
 </head>
 <body>
@@ -86,7 +128,7 @@ h1,h2,h3{font-family:Limelight,Georgia,serif;font-weight:400;margin:0;line-heigh
 <div id="hud" class="hide"><div id="stat"><div id="when"></div><div id="bars"></div></div><div id="btns"><button id="bmap">Harita</button><button id="bjour">Defter</button><button id="bsnd">Ses</button><button id="bset">Ayarlar</button></div></div>
 <div id="goal" class="hide"></div>
 <button id="act" class="hide"></button>
-<div id="pad" class="hide"><div><button data-k="left" aria-label="Sol"><svg viewBox="0 0 24 24"><path d="M17 3v18L4 12z"/></svg></button><button data-k="right" aria-label="Sağ"><svg viewBox="0 0 24 24"><path d="M7 3v18l13-9z"/></svg></button></div><div><button data-k="down" aria-label="Aşağı"><svg viewBox="0 0 24 24"><path d="M3 7h18l-9 13z"/></svg></button><button data-k="up" aria-label="Yukarı ya da zıpla"><svg viewBox="0 0 24 24"><path d="M3 17h18L12 4z"/></svg></button></div></div>
+<div id="pad" class="hide"><div><button data-k="left" aria-label="Sol"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button data-k="right" aria-label="Sağ"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><div><button data-k="down" aria-label="Aşağı"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button><button data-k="up" aria-label="Yukarı ya da zıpla"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button></div></div>
 <div id="title"><div><h1>Five Days <br>on Titanic</h1><p>1912. Beş gün. Yirmi filika. Bir şans.</p></div><div id="tb"><button class="go" id="bnew">Yeni oyun</button><button class="alt hide" id="bcont">Devam et</button><div class="tr"><button class="alt" id="bgal">Sonlar</button><button class="alt" id="bfact">Gerçek tarih</button><button class="alt" id="bset2">Ayarlar</button></div><small>Telefonda düğmeler, PC'de yön tuşları ve E</small></div></div>
 <div id="pick" class="hide"><h2>Sen kimsin?</h2><label>Adın<input id="nm" maxlength="14" autocomplete="off" placeholder="Boş bırakabilirsin"></label><div id="pc"><button id="pm"><canvas width="360" height="300"></canvas><h3>Gemi işçisi</h3><span>Titanic'i sen inşa ettin. Birikiminle Amerika'ya gidiyorsun. Kilitli kapıları iyi tanırsın.</span></button><button id="pf"><canvas width="360" height="300"></canvas><h3>Çocuk bakıcısı</h3><span>Zengin bir ailenin yanındasın. Bilette adın yok. Bir yolunu bulacaksın.</span></button></div></div>
 <div id="cap" class="hide"><p id="ct"></p><div><button class="q" id="cs">Hikâyeyi geç</button><button id="cn">Devam</button></div></div>
@@ -94,6 +136,7 @@ h1,h2,h3{font-family:Limelight,Georgia,serif;font-weight:400;margin:0;line-heigh
 <div id="modal" class="hide"><div id="box"></div></div>
 <div id="night" class="hide"></div>
 <div id="toast" role="status"></div>
+<div id="rotate"><i></i><h2>Telefonu yan çevir</h2><button class="go" id="bfull">Tam ekran yatay oyna</button><button class="alt" id="bupright">Dikey devam et</button></div>
 <div id="fade"><div></div></div>
 <script src="i18n.js"></script>
 <script src="en.js"></script>
@@ -104,5 +147,6 @@ h1,h2,h3{font-family:Limelight,Georgia,serif;font-weight:400;margin:0;line-heigh
 <script src="game.js"></script>
 <script src="extra.js"></script>
 <script src="events.js"></script>
+<script src="mobile.js"></script>
 </body>
 </html>
