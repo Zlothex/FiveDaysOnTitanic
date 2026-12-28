@@ -2,7 +2,8 @@
 // ---------- Durum ----------
 let MODE = 'title', G = null, p = null, cam = null, near = null, lastStep = 0, SK2 = null, chase = null, ST = null;
 const SAVE = 'titanic-escape-1';
-const me = () => LOOK[G?.g || 'm'];
+const COAT = { m: { top: '#1d2740', vest: 0, brass: 1 }, f: { top: '#4a2f63', bot: '#4a2f63', apron: 0 } };
+const me = () => G?.items?.coat ? { ...LOOK[G.g], ...COAT[G.g] } : LOOK[G?.g || 'm'];
 function fresh(g, name) { return { g, name: name || (g === 'm' ? 'Thomas' : 'Clara'), plan: '', day: 1, clock: 750, money: 20, food: 80, energy: 90, rel: {}, met: {}, idx: {}, talked: {}, used: {}, items: {}, fl: {}, saved: {}, hid: Math.floor(Math.random() * 5) }; }
 const save = (tag = 'day') => { try { localStorage.setItem(SAVE, JSON.stringify({ G, tag })); } catch (e) { } };
 const load = () => { try { return JSON.parse(localStorage.getItem(SAVE)); } catch (e) { return null; } };
@@ -20,7 +21,8 @@ const cabin = () => G.g === 'm' ? [4, 600] : [2, 715];
 function hudShow(v) { show('hud', v); show('goal', v && MODE !== 'cine'); show('pad', v && touch); if (!v) show('act', false); }
 let hudT = 0;
 function hud() {
-  const S2 = SK2; $('when').textContent = S2 ? `${fmt(1420 + S2.t * 160)}  Gemi batıyor` : MODE === 'street' ? `${CITY}, saat ${fmt(ST.clock)}` : `${G.day}. gün, ${fmt(G.clock)}`;
+  const S2 = SK2; night();
+  $('when').textContent = S2 ? `${fmt(1420 + S2.t * 160)}  Gemi batıyor` : MODE === 'street' ? `${CITY}, saat ${fmt(ST.clock)}` : `${G.day}. gün, ${fmt(G.clock)}`;
   const b = (n, v) => `<span class="bar ${v < 25 ? 'low' : ''}">${n}<i><b style="width:${v}%"></b></i></span>`;
   $('bars').innerHTML = `<span>${G.money} şilin</span>` + b('Tokluk', G.food) + b('Enerji', G.energy);
   show('bmap', MODE === 'ship'); show('bjour', MODE === 'ship');
@@ -59,9 +61,9 @@ async function talk(k) {
   }
   if (G.day === 4 && k === 'burke' && !f.fire) return fire();
   const i = G.idx[k] || 0, tk = n.talks[i];
-  if (G.talked[k] === G.day || !tk) { await say(k, n.small[(G.day + i) % n.small.length]); return; }
+  if (G.talked[k] === G.day || !tk) { G.sm = G.sm || {}; G.sm[k] = (G.sm[k] || 0) + 1; await say(k, n.small[G.sm[k] % n.small.length]); return; }
   const o = tk.o, r = await ask(k, tk.t, o.map(q => ({ t: q[0], off: q[3]?.money < 0 && G.money < -q[3].money })));
-  G.talked[k] = G.day; G.idx[k] = i + 1; pass(15); rel(k, o[r][2]); eff(o[r][3]); await say(k, o[r][1]);
+  G.talked[k] = G.day; G.idx[k] = i + 1; pass(15); rel(k, o[r][2]); eff(o[r][3]); if (k === 'finn' && i === 2 && r === 0) G.fl.string = 1; await say(k, o[r][1]);
   if (o[r][2] >= 12) toast(k === 'kaptan' ? 'Kaptanın güveni arttı' : `${n.n} seni sevdi`); else if (o[r][2] < 0) toast(k === 'kaptan' ? 'Kaptan biraz soğudu' : `${n.n} kırıldı`);
 }
 LOOK.elsie2 = LOOK.elsie; NPC.elsie2 = null; delete NPC.elsie2;
@@ -103,7 +105,7 @@ const SPOTS = [
   { d: 1, x: 3560, n: 'Disk oyunu oyna', f: async () => { const r = await mgTiming('Güverte oyunu', 'Yeşilde bırak, disk sayının tam üstünde dursun.', { btn: 'İt!', rounds: 3, need: 2, zone: .15 }); pass(20); if (r.win && !once('disc')) { mark('disc'); earn(2); } else toast(r.win ? 'Yine kazandın!' : 'Disk denize uçtu!'); } },
   { d: 3, x: 700, n: 'Dansa katıl', c: () => G.day < 5, f: async () => { if (once('dance')) return toast('Ayakların bugünlük bitti.'); if (G.day === 1 && Object.keys(G.met).length < 4) return toast('Önce birkaç kişiyle tanış.'); const d1 = G.day === 1 && !G.fl.dance; await say('finn', d1 ? 'Beş... altı... yedi... Hadi, herkes ayağa!' : 'Yine mi sen? Harika! Müzik!'); const r = await mgDance(); mark('dance'); G.fl.dance = 1; G.clock = Math.max(G.clock + 60, d1 ? 1260 : 0); rel('finn', r.win ? 14 : 6); eff({ energy: -10 }); await say('finn', r.win ? 'Zemini yaktın! Bütün salon seni alkışlıyor!' : 'Ayağıma üç kez bastın ama kalbime bir kez. Sağ ol!'); if (d1) toast('Geç oldu. Kamaranda uyuyabilirsin.'); } },
 ];
-async function shop() { const i = await ask(null, 'Tezgâhta her şeyden biraz var.', [{ t: G.items.vest ? 'Can yeleği (aldın)' : 'Can yeleği, 6 şilin', off: G.items.vest || G.money < 6 }, { t: 'Çikolata, 2 şilin (tokluk +22)', off: G.money < 2 }, { t: G.items.toy ? 'Topaç (aldın)' : 'Topaç, 2 şilin (Henry ve Lily için)', off: G.items.toy || G.money < 2 }, 'Çık']); if (i === 0 && pay(6)) { G.items.vest = 1; toast('Aldın: can yeleği'); } if (i === 1 && pay(2)) eff({ food: 22 }); if (i === 2 && pay(2)) { G.items.toy = 1; rel('henry', 20); toast('Çocuklar bayılacak!'); } }
+async function shop() { const i = await ask(null, 'Tezgâhta her şeyden biraz var.', [{ t: G.items.vest ? 'Can yeleği (aldın)' : 'Can yeleği, 6 şilin', off: G.items.vest || G.money < 6 }, { t: 'Çikolata, 2 şilin (tokluk +22)', off: G.money < 2 }, { t: G.items.toy ? 'Topaç (aldın)' : 'Topaç, 2 şilin (Henry ve Lily için)', off: G.items.toy || G.money < 2 }, { t: G.items.coat ? 'Şık ceket (aldın)' : 'Şık ceket, 8 şilin (birinci sınıf için)', off: G.items.coat || G.money < 8 }, 'Çık']); if (i === 3 && pay(8)) { G.items.coat = 1; toast('Aldın: şık ceket'); } if (i === 0 && pay(6)) { G.items.vest = 1; toast('Aldın: can yeleği'); } if (i === 1 && pay(2)) eff({ food: 22 }); if (i === 2 && pay(2)) { G.items.toy = 1; rel('henry', 20); toast('Çocuklar bayılacak!'); } }
 async function bed() {
   const f = G.fl; if (G.day === 1 && !f.cabin) { f.cabin = 1; save(); await say('me', G.g === 'm' ? 'Üst ranza benim. Bu duvarın perçinlerini ben çaktım. Selam, eski dostlar.' : 'Çocukların odasının hemen yanı. Kuş tüyü yastık! Rüya gibi.'); toast('Kamaranı buldun'); return; }
   const last = G.day === 5, done = !/İnsan|dans|Nilsen|Elsie|çığlık|Hırsız|Şüpheli|Kolye|Duman|Rüyan/.test(quest().x);
@@ -111,7 +113,7 @@ async function bed() {
   if (await ask(null, done ? 'Uyuyup yarına geçmek ister misin?' : 'Bugünün olayını henüz bitirmedin. Yine de uyuyacak mısın?', ['Uyu', 'Biraz daha gez'])) return; await sleep();
 }
 async function sleep(forced) {
-  chase = null; G.way = null; await fade(null); G.day++; G.energy = clamp((forced ? 65 : 100) - (G.food < 20 ? 25 : 0), 20, 100); G.food = clamp(G.food - 18, 5, 100); G.clock = 480; [p.d, p.x] = cabin(); cam = null;
+  chase = null; G.way = null; await diary(); await fade(null); G.day++; G.energy = clamp((forced ? 65 : 100) - (G.food < 20 ? 25 : 0), 20, 100); G.food = clamp(G.food - 18, 5, 100); G.clock = 480; [p.d, p.x] = cabin(); cam = null; snap();
   if (G.day === 5) { unfade(); await cine(dreamScenes()); G.energy = Math.max(60, G.energy - 10); }
   await fade(DAYT[G.day], DAYS[G.day] + ' 1912'); save(); hudShow(true); unfade();
   if (G.day === 2) { sfx('bad'); toast('Koridordan ağlama sesi geliyor...'); } if (G.day === 3) { sfx('bell'); toast('"HIRSIZ VAR!"'); } if (G.day === 4) { sfx('bell'); toast('Burnuna duman kokusu geliyor...'); }
@@ -207,7 +209,7 @@ function upShip(dt) {
   for (const e of EX) { if (!e.v) continue; e.x += e.v * e.f * dt * (SK2 ? 3 : 1); if (e.x > e.b) e.f = -1; if (e.x < e.a) e.f = 1; }
   if (chase) { const q = chase, w = THP[q.i]; q.t = (q.t || 0) + dt; if (q.st > 0) q.st -= dt; else if (!w) { chase = null; toast('Kaçtı! Yine kütüphaneye saklanmış olmalı.'); } else if (w[0] !== q.d) { q.from = q.d; q.d = w[0]; q.st = .5; q.i++; } else { const s = Math.sign(w[1] - q.x); q.f = s; q.x += s * (q.t < 8 ? 280 : 215) * dt; if (Math.abs(w[1] - q.x) < 6) q.i++; }
     if (chase && q.d === p.d && Math.abs(q.x - p.x) < 34 && q.t > 8) { chase = null; G.fl.caught = 1; sfx('good'); ask({ n: 'Hırsız', look: LOOK.thief }, 'Tamam tamam! Al kolyeyi! Ne biçim koşuyorsun sen!', ['Kolyeyi al']); } }
-  if (SK2) upSink(dt); else { G.clock += dt * 1.1; G.food = clamp(G.food - dt * .085, 0, 100); G.energy = clamp(G.energy - dt * (G.food <= 0 ? .5 : .045), 0, 100); if (G.energy <= 0) return void faint(); if (G.clock >= 1438) return void (G.day === 5 ? (G.fl.told = 1, G.fl.belief ??= 0, startSink()) : (toast('Ayakta uyuyorsun...'), sleep(true))); }
+  if (SK2) upSink(dt); else { G.clock += dt * 1.1; G.food = clamp(G.food - dt * .085, 0, 100); G.energy = clamp(G.energy - dt * (G.food <= 0 ? .5 : .045), 0, 100); if (G.energy <= 0) return void faint(); if (pending()) G.clock = Math.min(G.clock, 1350); if (G.clock >= 1438) return void (G.day === 5 ? (G.fl.told = 1, G.fl.belief ??= 0, startSink()) : (toast('Ayakta uyuyorsun...'), sleep(true))); }
   near = null; let bd = 62; for (const t of things()) if (t.d === p.d) { const q = Math.abs(t.x - p.x) - (t.pr || 0) * 14; if (Math.abs(t.x - p.x) < 62 && q < bd) { bd = q; near = t; } }
 }
 async function faint() { G.energy = 1; await fade('Bayıldın', 'Aç ve yorgundun. Gözünü revirde açıyorsun.'); p.d = 3; p.x = 2850; cam = null; G.clock = Math.min(G.clock + 150, 1380); G.food = 35; G.energy = 40; unfade(); await say('hale', 'Boş mideyle dolaşılmaz! Bu çorba benden. Paran yoksa mutfakta ya da kazanda iş var.'); }
@@ -218,7 +220,7 @@ async function startSink() {
 }
 function beginSink() {
   startShip(); const b = G.fl.belief === 2, ok = 1 + Math.floor(Math.random() * 20), set = [ok]; if (b) while (set.length < 6) { const n = 1 + Math.floor(Math.random() * 20); if (!set.includes(n)) set.push(n); }
-  G.fl.sunk = 1; SK2 = { t: 0, dur: b ? 300 : 215, ok, set, hints: G.fl.plan ? 1 : 0, gate: b ? { 900: 1, 2000: 1 } : {}, air: 1, kids: 0, tried: {}, bt: Array.from({ length: 21 }, (_, i) => ({ go: set.includes(i) ? 2 : .42 + Math.random() * .5, drop: 0 })) };
+  G.fl.sunk = 1; SK2 = { t: 0, dur: (b ? 300 : 215) * [1.3, 1, .85][CFG.dif], ok, set, hints: G.fl.plan ? 1 : 0, gate: b ? { 900: 1, 2000: 1 } : {}, air: 1, kids: 0, tried: {}, bt: Array.from({ length: 21 }, (_, i) => ({ go: set.includes(i) ? 2 : .42 + Math.random() * .5, drop: 0 })) };
   G.energy = Math.max(G.energy, 60); G.food = Math.max(G.food, 30); musicMode = 'tense'; sfx('bell'); toast('Gemi batıyor! Yukarı çık!');
 }
 const tanA = () => .14 * SK2.t, surf = x => 1500 - 1300 * SK2.t + (x - 2100) * tanA(), depth = (d, x) => SK2 ? FL(d) - surf(x) : -999;
@@ -231,30 +233,32 @@ function sinkThings() {
 }
 const BX = i => 1060 + (i - 1) * 130;
 async function warn(k) {
-  if (G.saved[k]) return; G.saved[k] = 1; const r = R0(k); SK2.t += .006;
+  if (G.saved[k]) return; G.saved[k] = 1; const r = R0(k); SK2.t += .006; if (k === 'hale' && r >= 50 && !G.items.vest) { G.items.vest = 1; toast('Doktor Hale sana can yeleği verdi'); } if (k === 'whitlock' && r >= 50) { G.money += 5; toast('Bay Whitlock sana beş şilin verdi'); }
   if (k === 'henry') { SK2.kids = 1; await say(k, 'Korkuyoruz... Üç kısa, üç uzun, üç kısa. Elimizi bırakma!'); toast('Çocuklar seninle geliyor'); return; }
   if (r >= 30 && SK2.hints < 4) { SK2.hints++; await say(k, `Sen haber vermesen uyuyordum! Dinle, güvertede birinden duydum. ${hintText()}`); sfx('good'); } else await say(k, r >= 30 ? 'Sağ ol dostum! Yukarıda görüşürüz!' : 'Gemi mi batıyor? Teşekkürler, hemen çıkıyorum!');
   toast(`Kurtardığın kişi: ${Object.keys(G.saved).length}`);
 }
 async function gate(s) {
+  if (G.saved.burke && R0('burke') >= 50) { SK2.gate[s] = 1; sfx('good'); return void say('burke', 'Çekil kenara evlat! Bu kapıyı ben açarım. Bana adımla seslenen ilk yolcu sendin.'); }
   const m = G.g === 'm', o = [{ t: G.items.bar ? 'Levyeyle kır' : 'Levye yok', off: !G.items.bar }, m ? 'Menteşeyi sök. Bu kapıyı sen taktın!' : 'Görevliyi ikna et: "Çocuklar yukarıda!"', { t: 'Görevliye 5 şilin ver', off: G.money < 5 }, 'Başka merdiven ara']; const i = await ask(null, 'Demir kapı kilitli. Arkasında insanlar bağırıyor. Arka merdivenin açık olduğunu duymuştun.', o);
   if (i === 3) return; if (i === 0) { sfx('crash'); toast('Kapı kırıldı!'); } if (i === 2) G.money -= 5; if (i === 1) { const r = m ? await mgTiming('Menteşe', 'Üç vidadan ikisini doğru anda gevşet.', { rounds: 3, need: 2, zone: .24, btn: 'Çevir!' }) : { win: await ask({ n: 'Görevli', look: LOOK.grant }, 'Emir var, kapı açılmaz!', ['"Senin de çocuğun yok mu? Onlar da çocuk!"', '"Aç yoksa şikâyet ederim!"']) === 0 }; if (!r.win) { SK2.t += .03; toast('Olmadı. Zaman kaybettin!'); return; } } SK2.gate[s] = 1; sfx('good'); toast('Kapı açıldı!');
 }
 async function boat(i) {
   const s = SK2, off = { n: 'Subay', r: `${i} numaralı filika`, look: LOOK.grant }; if (s.tried[i]) return toast('Bu filika seni zaten reddetti.');
   if (!s.set.includes(i)) { s.tried[i] = 1; s.t += .028; sfx('bad'); const l = G.g === 'f' ? REFUSEF : REFUSE; return void say(off, l[(i * 3 + Object.keys(s.tried).length) % l.length]); }
-  if (G.fl.belief === 2) await say(off, 'Bu... kaptanın imzası! Yol açın! Bu yolcuya yer var!');
+  if (finnHelps()) await say('finn', 'Tut elimi! Keman telimi unutmadım. Atla, ben seni çekiyorum!');
+  else if (G.fl.belief === 2) await say(off, 'Bu... kaptanın imzası! Yol açın! Bu yolcuya yer var!');
   else { await say(off, G.fl.belief === 1 ? 'Bir kişilik yer var ama filika inmeye başladı! Atlayabilirsen atla!' : 'Sen şu kâhin değil misin? ... Haklıymışsın. İniyoruz, atla! ÇABUK!');
     const r = await mgTiming('Filikaya atla!', 'Filika sallanıyor. Üç denemeden ikisini tuttur.', { rounds: 3, need: 2, zone: G.fl.belief ? .15 : .12, speed: 1.15, btn: 'Atla!' }); if (!r.win) { s.t += .04; G.energy = clamp(G.energy - 15, 5, 100); return void say(off, 'Tutun! ... Geri çektik seni. Bir daha dene!'); } }
   const g = await ask({ n: 'Genç bir anne', look: LOOK.nilsen }, 'Lütfen... Kucağımda bebeğim var. Yer kalmadı mı?', ['Yerini ona ver' + (G.items.vest ? '' : ' (can yeleğin yok!)'), s.kids ? 'Çocuklarla birlikte bin' : 'Üzgünsün ama bin']);
   if (g === 1) return ending('boat'); G.fl.hero = 1; if (s.kids) await say('henry', 'Biz teyzeyle gidiyoruz. Sen de gel, söz ver!'); await sinkSwim();
 }
 async function sinkSwim() {
-  MODE = 'wait'; sfx('splash'); await fade('Buz gibi su', 'Gemi ayağının altından kayıyor...', 1200); unfade(); const v = G.items.vest, r = await mgMash('Yüz! Tahtaya ulaş!', v ? 'Can yeleğin seni tutuyor. Hızlı hızlı bas!' : 'Can yeleğin yok. Çok hızlı basmalısın!', { secs: v ? 11 : 9, decay: v ? .16 : .3, add: .05 + (G.fl.swim || 0) * .006 }); return ending(r.win ? (G.fl.hero ? 'hero' : 'raft') : 'lost');
+  MODE = 'wait'; sfx('splash'); await fade('Buz gibi su', 'Gemi ayağının altından kayıyor...', 1200); unfade(); if (finnHelps()) { await say('finn', 'Buradayım! Küreği tut! Telin borcu ödendi!'); return ending(G.fl.hero ? 'hero' : 'raft'); } const v = G.items.vest, r = await mgMash('Yüz! Tahtaya ulaş!', v ? 'Can yeleğin seni tutuyor. Hızlı hızlı bas!' : 'Can yeleğin yok. Çok hızlı basmalısın!', { secs: v ? 11 : 9, decay: v ? .16 : .3, add: .05 + (G.fl.swim || 0) * .006 }); return ending(r.win ? (G.fl.hero ? 'hero' : 'raft') : 'lost');
 }
 function upSink(dt) {
   const s = SK2; s.t += dt / s.dur; for (let i = 1; i <= 20; i++) if (s.t > s.bt[i].go) s.bt[i].drop += dt * 60; if (depth(p.d, p.x) > 74) { s.air -= dt / 7; if (s.air <= 0) return void drown(); } else s.air = Math.min(1, s.air + dt / 2);
-  if (s.t >= .97) { if (p.d === 0 || true) { s.t = .97; return void sinkSwim(); } }
+  if (s.t >= .97) { s.t = .97; if (p.d === 0 && p.st <= 0) return void sinkSwim(); return void drown(); }
 }
 async function drown() { MODE = 'wait'; await ending('lost'); }
 const ENDS = {
@@ -263,8 +267,9 @@ const ENDS = {
 async function ending(k) {
   MODE = 'wait'; const s = SK2, n = Object.keys(G.saved).length, e = ENDS[k], kids = !!G.saved.henry; SK2 = null; MODE = 'end'; hudShow(false); musicMode = 'day'; const sc = [{ d: e[1][0], x: e[1][1], f: 'splash' }];
   if (k !== 'lost') { sc.push({ d: S.dawn, f: 'horn', x: 'Şafakta bir gemi göründü. Battaniye, sıcak çorba ve sessizlik.' }); sc.push({ d: S.newyork, f: 'good', x: G.g === 'm' ? 'New York. Bir yıl sonra küçük bir atölye açtın. Yaptığın her teknede herkese yetecek kadar filika var.' : kids ? 'New York. Kendi okulunu açtın. İlk iki öğrencin Henry ve Lily oldu.' : 'New York. Kendi okulunu açtın. İlk ders: birbirimizin elini bırakmayız.' }); }
-  await cine(sc); const pts = (k === 'lost' ? 0 : 300) + (k === 'hero' ? 300 : 0) + n * 60 + G.money * 5 + (G.fl.letter ? 40 : 0) + (G.fl.belief === 2 ? 150 : 0);
-  await modal((b, done) => { html(b, `<h2>${e[0]}</h2><p>${['Kaptan sana gülmüştü.', 'Kaptan sana inanmamıştı.', 'Kaptan sana inandı.'][G.fl.belief || 0]} ${n ? `${n} kişiyi uyarıp kurtardın.` : 'Kimseyi uyaramadın.'} ${G.fl.letter ? 'Mektubun başka bir gemiyle eve ulaştı.' : ''}</p><h3>${pts} puan</h3><div class="row"><button class="go">Batış gecesini tekrar oyna</button><button class="alt">Ana menü</button></div>`); const q = b.querySelectorAll('button'); q[0].onclick = () => done(1); q[1].onclick = () => done(0); }) ? again() : toTitle();
+  const secret = secretEnding(k); if (secret) sc.push(secret.scene); unlock(k, secret?.id); await cine(sc); const pts = (k === 'lost' ? 0 : 300) + (k === 'hero' ? 300 : 0) + n * 60 + G.money * 5 + (G.fl.letter ? 40 : 0) + (G.fl.belief === 2 ? 150 : 0);
+  let r; while ((r = await modal((b, done) => { html(b, `<h2>${secret ? secret.title : e[0]}</h2><p>${['Kaptan sana gülmüştü.', 'Kaptan sana inanmamıştı.', 'Kaptan sana inandı.'][G.fl.belief || 0]} ${n ? `${n} kişiyi uyarıp kurtardın.` : 'Kimseyi uyaramadın.'} ${G.fl.letter ? 'Mektubun başka bir gemiyle eve ulaştı.' : ''}</p><h3>${pts} puan</h3><div class="row"><button class="go">Batış gecesini tekrar oyna</button><button class="alt">Ana menü</button><button class="alt">Fotoğraf albümü</button><button class="alt">Sonlar</button><button class="alt">Gerçek tarih</button></div>`); const q = b.querySelectorAll('button'); q[0].onclick = () => done(1); q[1].onclick = () => done(0); q[2].onclick = () => done(2); q[3].onclick = () => done(3); q[4].onclick = () => done(4); })) > 1) { if (r === 2) await showAlbum(); if (r === 3) await showGallery(); if (r === 4) await showFacts(); }
+  r === 1 ? again() : toTitle();
 }
 function again() { const l = load(); if (l) G = l.G; G.saved = {}; beginSink(); }
 function toTitle() { MODE = 'title'; SK2 = null; hudShow(false); show('title'); show('bcont', !!load()); musicMode = ''; }
@@ -285,6 +290,7 @@ function drawShip2() {
     const y = d * DH, f = FL(d); if (f + 14 < U || y > D) continue;
     if (d === 0) { for (let i = Math.floor(L / 24); i < Rr / 24; i++) if (i * 24 > 300 && i * 24 < 3900) R(i * 24, f - 46, 2.5, 46, '#f3ead3'); const a = Math.max(L, 300), b = Math.min(Rr, 3900); if (b > a) { R(a, f - 48, b - a, 4, '#f3ead3'); R(a, f - 26, b - a, 2.5, '#f3ead3'); } }
     for (const [k, , x, w] of MAP[d]) if (vis(x, x + w)) { c.save(); c.beginPath(); c.rect(Math.max(x, L - 5), y, Math.min(x + w, Rr + 5) - Math.max(x, L - 5), 218); c.clip(); ROOMS[k](x, y, w, f, T, n, SK2 ? li : (d > 3 ? .8 : li)); c.restore(); if (d) { R(x - 4, y, 8, 126, '#efe6d0'); R(x + w - 4, y, 8, 126, '#efe6d0'); } else { R(x, y - 8, w, 10, '#efe6d0'); } }
+    if (d === 0 && SK2 && SK2.t < .9) band(f);
     if (d === 0) for (let i = 1; i <= 20; i++) if (vis(BX(i) - 70, BX(i) + 70)) lifeboat(BX(i), f, i, SK2 ? SK2.bt[i].drop : 0);
     for (const s of SX) if (vis(s - 100, s + 100)) { c.save(); c.beginPath(); c.rect(s - 100, y - (d ? 0 : 10), 200, 228); c.clip(); ROOMS.stair(s - 100, y, 200, f, T, n, li, d, s === 2000); c.restore(); if (SK2 && d === 2 && s !== 3200 && !SK2.gate[s]) for (let i = 0; i < 9; i++) R(s - 80 + i * 20, f - 100, 4, 100, '#2d2a2c'); }
     const a = Math.max(L, 300), b = Math.min(Rr, 3900); if (b > a) { R(a, f, b - a, 14, d === 5 ? '#17191e' : '#6e4a2c'); R(a, f, b - a, 3.5, '#c99a62'); R(a, f + 11, b - a, 3, '#2d1c10'); } if (d) for (const x of [300, 3900]) if (vis(x - 8, x + 8)) R(x - 7, y - 14, 14, DH, '#17191e');
@@ -300,7 +306,7 @@ function drawShip2() {
   // su
   if (SK2) { const s0 = surf(L - 60), s1 = surf(Rr + 60); if (Math.max(s0, s1) > U && Math.min(s0, s1) < D + 300) { c.globalAlpha = .7; c.fillStyle = '#176a74'; c.beginPath(); c.moveTo(L - 60, D + 900); const N = 40; for (let i = 0; i <= N; i++) { const x = lerp(L - 60, Rr + 60, i / N); c.lineTo(x, surf(x) + Math.sin(x * .03 + T * 3) * 4); } c.lineTo(Rr + 60, D + 900); c.fill(); c.globalAlpha = .8; c.strokeStyle = '#c9f0ee'; c.lineWidth = 3; c.beginPath(); for (let i = 0; i <= N; i++) { const x = lerp(L - 60, Rr + 60, i / N); c.lineTo(x, surf(x) + Math.sin(x * .03 + T * 3) * 4); } c.stroke(); c.globalAlpha = 1; } if (flick) R(L - 300, U - 300, Rr - L + 600, D - U + 900, 'rgba(2,14,18,.55)'); }
   // işaretler
-  for (const t of things()) if (vis(t.x - 20, t.x + 20) && Math.abs(t.d - p.d) < 3 && (!SK2 || t.pr)) { const y = FL(t.d) - (t.pr ? 128 : 118) + Math.sin(T * 4 + t.x) * 3; if (t === near || (near && t.x === near.x && t.d === near.d)) continue; c.fillStyle = t.pr ? '#e8b23a' : '#fff'; c.globalAlpha = .9; c.beginPath(); c.moveTo(t.x, y - 7); c.lineTo(t.x + 6, y); c.lineTo(t.x, y + 7); c.lineTo(t.x - 6, y); c.fill(); c.globalAlpha = 1; } if (near) mark2(near.x, FL(near.d) - 132);
+  for (const t of things()) if (!t.hid && vis(t.x - 20, t.x + 20) && Math.abs(t.d - p.d) < 3 && (!SK2 || t.pr)) { const y = FL(t.d) - (t.pr ? 128 : 118) + Math.sin(T * 4 + t.x) * 3; if (t === near || (near && t.x === near.x && t.d === near.d)) continue; c.fillStyle = t.pr ? '#e8b23a' : '#fff'; c.globalAlpha = .9; c.beginPath(); c.moveTo(t.x, y - 7); c.lineTo(t.x + 6, y); c.lineTo(t.x, y + 7); c.lineTo(t.x - 6, y); c.fill(); c.globalAlpha = 1; } if (near) mark2(near.x, FL(near.d) - 132);
   const st = SX.find(x => Math.abs(x - p.x) < 70); if (st && p.st <= 0) { const y = py - 150; if (p.d > 0) { RR(p.x - 33, y - 24, 30, 26, 6, '#0b2f37'); P([p.x - 26, y - 5, p.x - 10, y - 5, p.x - 18, y - 18], '#ffdf8a'); } if (p.d < 5) { RR(p.x + 3, y - 24, 30, 26, 6, '#0b2f37'); P([p.x + 10, y - 17, p.x + 26, y - 17, p.x + 18, y - 4], '#ffdf8a'); } }
   // yol oku
   const g = goal(); if (g && g.d != null) { let gx = g.a, w = ''; if (g.d !== p.d) { let l = SX.slice().sort((a, b) => Math.abs(a - p.x) - Math.abs(b - p.x)); if (SK2 && p.d > 2 && !SK2.gate[l[0]] && l[0] !== 3200) w = ' (kapı kilitli)'; gx = l[0]; w = (g.d < p.d ? 'yukarı' : 'aşağı') + ' ' + Math.abs(g.d - p.d) + ' kat' + w; } if (gx != null) { const dx = gx - p.x, a = Math.abs(dx) > 55 ? Math.sign(dx) : 0, y = py - 176; const tw = w ? 22 + w.length * 7.4 : 0; if (a || w) { RR(p.x - 20 - tw / 2, y - 15, 40 + tw, 28, 9, '#c9402a'); if (a) { const ax = p.x + (a > 0 ? tw / 2 + 4 : -tw / 2 - 4) + Math.sin(T * 6) * 2; P(a > 0 ? [ax - 6, y - 9, ax + 8, y - 1, ax - 6, y + 7] : [ax + 6, y - 9, ax - 8, y - 1, ax + 6, y + 7], '#fff'); } if (w) TX(w, p.x - a * 6, y + 4, '#fff', 15); } } }
@@ -320,7 +326,7 @@ function drawTitle() {
 let last = performance.now(), hT = 0;
 function step(dt) {
   T += dt; if (!busy) { if (MODE === 'street') upStreet(dt); else if (MODE === 'ship') upShip(dt); }
-  const a = !busy && near && (MODE === 'street' || MODE === 'ship'); if (a) { const s = (touch ? '' : 'E  ') + near.n; if ($('act').textContent !== s) $('act').textContent = s; } show('act', !!a);
+  const a = !busy && near && (MODE === 'street' || MODE === 'ship'); if (a) { const s = (PAD.on ? 'Ⓐ  ' : touch ? '' : 'E  ') + near.n; if ($('act').dataset.s !== s) { $('act').dataset.s = s; $('act').textContent = s; } } show('act', !!a);
   hT -= dt; if (hT <= 0 && G && (MODE === 'ship' || MODE === 'street')) { hT = .15; hud(); }
   if (seaG) seaG.gain.value = MODE === 'ship' ? (SK2 ? .22 : p.d === 0 ? .12 : .04) : .06;
 }
@@ -329,7 +335,7 @@ function loop(n) { const dt = Math.min((n - last) / 1000, .05); last = n; step(d
 requestAnimationFrame(loop);
 
 $('bnew').onclick = () => { show('title', false); show('pick'); for (const [id, k, f] of [['pm', 'm', S.yard], ['pf', 'f', S.nursery]]) { const e = $(id).querySelector('canvas'), old = c; G = { g: k }; c = e.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.save(); c.scale(.92, .92); c.translate(-205, -118); f(1.2); c.restore(); c = old; } G = null; };
-async function begin(g) { const n = $('nm').value.trim(); show('pick', false); G = fresh(g, n); MODE = 'wait'; await (g === 'm' ? introM() : introF()); G.m0 = G.money; startStreet(); }
+async function begin(g) { const n = $('nm').value.trim(); show('pick', false); G = fresh(g, n); snap(); MODE = 'wait'; await (g === 'm' ? introM() : introF()); G.m0 = G.money; startStreet(); }
 $('pm').onclick = () => begin('m'); $('pf').onclick = () => begin('f');
-$('bcont').onclick = () => { const l = load(); if (!l) return; G = l.G; show('title', false); if (l.tag === 'sink') { G.saved = {}; beginSink(); } else { startShip(); if (!G.fl.cabin) { p.d = 3; p.x = 2000; } } };
+$('bcont').onclick = () => { const l = load(); if (!l) return; G = l.G; show('title', false); if (l.tag === 'sink') { G.saved = {}; beginSink(); } else if (l.tag === 'street') { startStreet(); Object.assign(ST, l.st); cam = null; } else { startShip(); if (l.pos) [p.d, p.x] = l.pos; else if (!G.fl.cabin) { p.d = 3; p.x = 2000; } } };
 show('bcont', !!load());

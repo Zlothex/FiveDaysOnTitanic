@@ -1,0 +1,5 @@
+// Önce ağ, olmazsa önbellek
+const V = 'fd-3', FILES = ['./', 'index.html', 'i18n.js', 'en.js', 'art.js', 'data.js', 'ui.js', 'story.js', 'game.js', 'extra.js', 'events.js', 'music/fading-into-dawn.mp3', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', ...['latin', 'latin-ext'].flatMap(s => [500, 700, 800].map(w => `fonts/alegreya-sans-${s}-${w}-normal.woff2`).concat(`fonts/limelight-${s}-400-normal.woff2`))];
+self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('fd-') && x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', e => { if (e.request.method !== 'GET' || e.request.headers.has('range') || new URL(e.request.url).origin !== location.origin) return; e.respondWith(fetch(e.request).then(r => { if (r.ok) { const copy = r.clone(); caches.open(V).then(c => c.put(e.request, copy)); } return r; }).catch(() => caches.match(e.request, { ignoreSearch: true }))); });

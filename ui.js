@@ -19,17 +19,17 @@ async function fade(title, sub, ms = 1500) {
 const unfade = () => { $('fade').style.opacity = 0; };
 
 // ---------- Ses ----------
-let AC = null, master, seaG, muted = false, musicMode = '', nextBeat = 0, beat = 0;
+let AC = null, master, sfxG, musG, toMusic = 0, seaG, muted = false, musicMode = '', nextBeat = 0, beat = 0;
 function audioOn() {
   if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
   try {
-    AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = muted ? 0 : .5; master.connect(AC.destination);
+    AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = muted ? 0 : .5; master.connect(AC.destination); sfxG = AC.createGain(); sfxG.gain.value = CFG.sfx / 100; sfxG.connect(master); musG = AC.createGain(); musG.gain.value = CFG.mus / 100; musG.connect(master);
     const b = AC.createBuffer(1, AC.sampleRate * 3, AC.sampleRate), a = b.getChannelData(0); let l = 0; for (let i = 0; i < a.length; i++) { l = l * .97 + (Math.random() * 2 - 1) * .03; a[i] = l * 6; }
-    const s = AC.createBufferSource(); s.buffer = b; s.loop = true; seaG = AC.createGain(); seaG.gain.value = .05; s.connect(seaG); seaG.connect(master); s.start();
+    const s = AC.createBufferSource(); s.buffer = b; s.loop = true; seaG = AC.createGain(); seaG.gain.value = .05; s.connect(seaG); seaG.connect(sfxG); s.start();
   } catch (e) { AC = null; }
 }
 addEventListener('pointerdown', audioOn); addEventListener('keydown', audioOn);
-function note(f, d, type = 'triangle', v = .12, at = 0, slide) { if (!AC) return; const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + at; o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .015); g.gain.exponentialRampToValueAtTime(.0008, t + d); o.connect(g); g.connect(master); o.start(t); o.stop(t + d + .02); }
+function note(f, d, type = 'triangle', v = .12, at = 0, slide) { if (!AC) return; const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + at; o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .015); g.gain.exponentialRampToValueAtTime(.0008, t + d); o.connect(g); g.connect(toMusic ? musG : sfxG); o.start(t); o.stop(t + d + .02); }
 const SFX = {
   step: () => note(95 + Math.random() * 30, .05, 'sine', .07), coin: () => { note(990, .09, 'square', .05); note(1320, .16, 'square', .05, .08); }, good: () => [523, 659, 784].forEach((f, i) => note(f, .25, 'triangle', .12, i * .09)), bad: () => { note(196, .22, 'sawtooth', .06); note(147, .35, 'sawtooth', .06, .15); },
   horn: () => { for (const f of [87, 110, 131]) note(f, 2.2, 'sawtooth', .07); }, bell: () => { for (let i = 0; i < 3; i++) { note(880, .7, 'sine', .15, i * .32); note(1760, .4, 'sine', .05, i * .32); } }, hit: () => note(130, .16, 'square', .12, 0, 50), jump: () => note(260, .16, 'sine', .1, 0, 480), crash: () => { for (let i = 0; i < 9; i++) note(40 + Math.random() * 90, 1.4, 'sawtooth', .1, i * .07, 28); }, splash: () => { for (let i = 0; i < 6; i++) note(300 + Math.random() * 700, .16, 'sine', .04, i * .03, 120); }, talk: () => note(300 + Math.random() * 90, .05, 'triangle', .05)
@@ -38,6 +38,7 @@ const sfx = n => { if (!muted) SFX[n] && SFX[n](); };
 const CH = { day: [[262, 330, 392], [220, 262, 330], [175, 220, 262], [196, 247, 294]], dance: [[294, 370, 440], [294, 370, 440], [196, 247, 294], [220, 277, 330]], tense: [[147, 175, 220], [139, 175, 208], [131, 156, 196], [147, 175, 220]] };
 function music() {
   if (!AC || !musicMode || muted) return; const m = CH[musicMode], bt = { day: .5, dance: .19, tense: .3 }[musicMode];
+  toMusic = 1;
   if (nextBeat < AC.currentTime) nextBeat = AC.currentTime + .05;
   while (nextBeat < AC.currentTime + .3) {
     const at = nextBeat - AC.currentTime, ch = m[Math.floor(beat / 6) % 4], b = beat % 6, v = musicMode === 'day' ? .035 : .055;
@@ -45,6 +46,7 @@ function music() {
     if (rnd(beat % 48 + (musicMode === 'dance' ? 7 : 3)) > (musicMode === 'dance' ? .25 : .55)) note(ch[Math.floor(rnd(beat % 48 + 60) * 3)] * 2, bt * 1.8, musicMode === 'dance' ? 'sawtooth' : 'sine', v * .6, at);
     beat++; nextBeat += bt;
   }
+  toMusic = 0;
 }
 setInterval(music, 120);
 
@@ -77,6 +79,7 @@ const raf = f => { let on = true, l = performance.now(); const k = n => { if (!o
 
 // zamanlama çubuğu: rounds tur, need isabet
 function mgTiming(title, text, { rounds = 5, need = 3, zone = .2, speed = .9, btn = 'Şimdi!' } = {}) {
+  zone *= [1.4, 1, .75][CFG.dif]; speed *= [.8, 1, 1.18][CFG.dif];
   return modal((b, done) => {
     html(b, `<h2>${title}</h2><p>${text}</p><div class="pips">${'<i></i>'.repeat(rounds)}</div><div class="track"><div class="z"></div><div class="m"></div></div><button class="big">${btn}</button>`);
     const z = b.querySelector('.z'), m = b.querySelector('.m'), pp = b.querySelectorAll('.pips i'); let n = 0, hit = 0, p = 0, dir = 1, zx = .4, lock = 0;
@@ -91,18 +94,19 @@ function mgMash(title, text, { secs = 9, decay = .16, add = .055, btn = 'Yüz!' 
   return modal((b, done) => {
     html(b, `<h2>${title}</h2><p>${text}</p><div class="track"><div class="z" style="left:0;background:#7cc28b"></div></div><p class="s"></p><button class="big">${btn}</button>`);
     const z = b.querySelector('.z'), s = b.querySelector('.s'); let v = .2, t = secs;
-    const stop = raf(d => { t -= d; v = clamp(v - decay * d, 0, 1); z.style.width = v * 100 + '%'; s.textContent = Math.ceil(t) + ' saniye'; if (v >= 1 || t <= 0) { stop(); done({ win: v >= 1 }); } });
+    add *= [1.3, 1, .85][CFG.dif]; const stop = raf(d => { t -= d; v = clamp(v - decay * d, 0, 1); z.style.width = v * 100 + '%'; s.textContent = Math.ceil(t) + ' saniye'; if (v >= 1 || t <= 0) { stop(); done({ win: v >= 1 }); } });
     const go = () => { v += add; sfx('step'); }; b.querySelector('.big').onpointerdown = e => { e.preventDefault(); go(); }; mkeys = k => { if (k === ' ' || k === 'e') go(); };
   });
 }
 // yangın söndürme
 function mgFire() {
+  const need = [14, 18, 24][CFG.dif];
   return modal((b, done) => {
     const fl = '<svg viewBox="0 0 24 24"><path fill="#ff7a2a" d="M12 1c1 5 7 7 7 14a7 7 0 0 1-14 0c0-4 3-5 3-9 2 1 3 3 3 5 1-3 2-6 1-10z"/><path fill="#ffd56a" d="M12 12c1 2 3 3 3 6a3 3 0 0 1-6 0c0-2 2-3 3-6z"/></svg>';
-    html(b, `<h2>Kömürlük yanıyor!</h2><p>Alevlere dokun ve söndür. 22 alev söndür, altısından fazlası aynı anda yanmasın.</p><p><b class="s"></b></p><div class="fires">${'<button aria-label="Kömür yığını"></button>'.repeat(12)}</div>`);
+    html(b, `<h2>Kömürlük yanıyor!</h2><p>Alevlere dokun ve söndür. ${need} alev söndür, altısından fazlası aynı anda yanmasın.</p><p><b class="s"></b></p><div class="fires">${'<button aria-label="Kömür yığını"></button>'.repeat(12)}</div>`);
     const f = [...b.querySelectorAll('.fires button')], on = Array(12).fill(0), s = b.querySelector('.s'); let n = 0, nx = .3, sp = .85, end = 0;
     const put = i => { if (on[i]) { on[i] = 0; f[i].innerHTML = ''; n++; sfx('splash'); } }; f.forEach((e, i) => e.onpointerdown = ev => { ev.preventDefault(); put(i); });
-    const stop = raf(d => { nx -= d; if (nx <= 0) { const q = [...on.keys()].filter(i => !on[i]); if (q.length) { const i = q[Math.floor(Math.random() * q.length)]; on[i] = 1; f[i].innerHTML = fl; } sp = Math.max(.42, sp * .965); nx = sp; } const a = on.filter(Boolean).length; s.textContent = `Söndürülen ${n}/22, yanan ${a}`; if (!end && (n >= 22 || a > 6)) { end = 1; stop(); setTimeout(() => done({ win: n >= 22 }), 350); } });
+    const stop = raf(d => { nx -= d; if (nx <= 0) { const q = [...on.keys()].filter(i => !on[i]); if (q.length) { const i = q[Math.floor(Math.random() * q.length)]; on[i] = 1; f[i].innerHTML = fl; } sp = Math.max(.42, sp * .965); nx = sp; } const a = on.filter(Boolean).length; s.textContent = `Söndürülen ${n}/${need}, yanan ${a}`; if (!end && (n >= need || a > 6)) { end = 1; stop(); setTimeout(() => done({ win: n >= need }), 350); } });
   });
 }
 // ritim: üç şerit
@@ -110,7 +114,7 @@ function mgDance(title = 'Dans gecesi', text = 'Nota altın çizgiye gelince o �
   return modal((b, done) => {
     html(b, `<h2>${title}</h2><p>${text}</p><div class="lanes"><div></div><div></div><div></div></div><div class="lb"><button aria-label="Sol">◀</button><button aria-label="Orta">●</button><button aria-label="Sağ">▶</button></div><p class="s"></p>`);
     const ln = [...b.querySelectorAll('.lanes div')], bt = [...b.querySelectorAll('.lb button')], s = b.querySelector('.s'), notes = []; let t = 0, made = 0, sc = 0, over = 0; const N = 26, old = musicMode; musicMode = 'dance';
-    const stop = raf(d => { t += d; const h = ln[0].clientHeight; while (made < N && t > made * .56) { const e = document.createElement('b'), l = Math.floor(Math.random() * 3); ln[l].append(e); notes.push({ e, l, y: -30 }); made++; } for (const q of notes) { if (q.x) continue; q.y += d * h / 1.5; q.e.style.top = q.y + 'px'; if (q.y > h) { q.x = 1; q.e.remove(); over++; } } s.textContent = `Doğru adım: ${sc}/${N}`; if (over >= N) { stop(); musicMode = old; done({ win: sc >= N * .5, hit: sc }); } });
+    const stop = raf(d => { t += d; const h = ln[0].clientHeight; while (made < N && t > made * .56) { const e = document.createElement('b'), l = Math.floor(Math.random() * 3); ln[l].append(e); notes.push({ e, l, y: -30 }); made++; } for (const q of notes) { if (q.x) continue; q.y += d * h / 1.5; q.e.style.top = q.y + 'px'; if (q.y > h) { q.x = 1; q.e.remove(); over++; } } s.textContent = `Doğru adım: ${sc}/${N}`; if (over >= N) { stop(); musicMode = old; done({ win: sc >= N * [.35, .5, .65][CFG.dif], hit: sc }); } });
     const go = l => { const h = ln[0].clientHeight, q = notes.find(q => !q.x && q.l === l && Math.abs(q.y - (h - 57)) < 38); if (q) { q.x = 1; q.e.remove(); over++; sc++; note([392, 494, 587][l], .2, 'triangle', .14); } else sfx('step'); };
     bt.forEach((e, i) => e.onpointerdown = ev => { ev.preventDefault(); go(i); }); mkeys = k => { const i = ['ArrowLeft', 'ArrowDown', 'ArrowRight'].indexOf(k); if (i >= 0) go(i); if (k === ' ' || k === 'ArrowUp') go(1); if (k === 'a') go(0); if (k === 'd') go(2); };
   });

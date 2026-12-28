@@ -8,7 +8,7 @@ const O = (x, y, r, f) => { c.fillStyle = f; c.beginPath(); c.arc(x, y, r, 0, TA
 const E = (x, y, a, b, f) => { c.fillStyle = f; c.beginPath(); c.ellipse(x, y, a, b, 0, 0, TAU); c.fill(); };
 const P = (p, f) => { c.fillStyle = f; c.beginPath(); for (let i = 0; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.fill(); };
 const LN = (x1, y1, x2, y2, s, w = 2) => { c.strokeStyle = s; c.lineWidth = w; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); };
-const TX = (s, x, y, f, size = 14, font = 'Alegreya Sans', al = 'center') => { c.fillStyle = f; c.font = `700 ${size}px "${font}",sans-serif`; c.textAlign = al; c.fillText(s, x, y); };
+const TX = (s, x, y, f, size = 14, font = 'Alegreya Sans', al = 'center') => { s = tr(s); c.fillStyle = f; c.font = `700 ${size}px "${font}",sans-serif`; c.textAlign = al; c.fillText(s, x, y); };
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const rnd = s => { const v = Math.sin(s * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };

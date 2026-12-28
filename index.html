@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <title>Five Days on Titanic</title>
 <meta name="claude:search" content="Titanic Escape is a Turkish story adventure game for phone and PC. The player picks a shipbuilder or a nanny in 1912, races through the streets of Liverpool to the ship, explores six decks for five days, meets passengers, plays mini games and then tries to escape on the last night. Side-view illustrated cutaway of the ship.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#0b2f37">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <style>
 @font-face{font-family:'Limelight';font-weight:400;font-display:swap;src:url(fonts/limelight-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
@@ -66,26 +69,40 @@ h1,h2,h3{font-family:Limelight,Georgia,serif;font-weight:400;margin:0;line-heigh
 #fade{position:fixed;inset:0;background:#04161a;opacity:0;pointer-events:none;transition:opacity .45s;display:grid;place-items:center;color:var(--paper);text-align:center;padding:20px}#fade h2{font-size:clamp(34px,8vw,60px)}#fade p{font-size:20px;margin:8px 0}
 @media(max-width:560px){#goal{max-width:calc(100% - 98px)}#btns{flex-direction:column}#btns button{padding:0 9px}#stat{font-size:15px}.bar i{width:46px}}
 @media(max-height:440px){#dlg{bottom:6px;padding:9px 11px}#dopt{grid-template-columns:1fr 1fr;margin-top:8px}#dopt button{padding:7px 11px;font-size:15px}#dtxt{font-size:16px}#goal{top:calc(8px + var(--st));left:250px;max-width:260px}#title h1{font-size:54px}#cap p{min-height:0;font-size:17px}#cap{padding:8px 14px;gap:5px}#btns{flex-direction:row}}
+.tr{display:flex;gap:8px}.tr button{flex:1;padding:10px 6px;font-size:16px}
+#stat,#goal,#act,#dlg,#box,#cap,#btns,#tb{zoom:var(--ts,1)}
+#pad button{width:76px;height:76px}#pad div{gap:12px}
+#night{position:fixed;left:50%;top:calc(146px + var(--st));transform:translateX(-50%);background:var(--red);color:#fff;border-radius:10px;padding:4px 14px;font-weight:800;font-size:19px;font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}
+.set{display:grid;gap:12px}.set label{display:grid;gap:4px;font-weight:700}.set input{width:100%;height:32px;touch-action:auto;accent-color:var(--red)}.seg{display:flex;gap:6px}.seg button{flex:1;background:#e6d9b9;border-radius:8px}.seg button.here{background:var(--gold)}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.photos figure{margin:0;background:#fff;padding:7px 7px 4px;border-radius:4px;text-align:center;font-weight:700}.photos canvas{width:100%;height:auto;display:block}.photos .no{background:#d9ccab;color:#6b6350;padding:30px 6px}
+.fact{border-top:2px solid #d9ccab;padding:8px 0}
+.padfocus{outline:4px solid var(--gold)!important;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.tasks{display:grid;gap:6px;margin:6px 0 12px}.tasks h3{margin:0}.task{display:flex;align-items:center;gap:8px;font-weight:700}.task i{font-style:normal;width:18px}.task span{flex:1}.task.ok{opacity:.55}.task button{padding:6px 10px;font-size:14px}
 </style>
 </head>
 <body>
 <canvas id="cv" aria-label="Oyun sahnesi"></canvas>
-<div id="hud" class="hide"><div id="stat"><div id="when"></div><div id="bars"></div></div><div id="btns"><button id="bmap">Harita</button><button id="bjour">Defter</button><button id="bsnd">Ses</button></div></div>
+<div id="hud" class="hide"><div id="stat"><div id="when"></div><div id="bars"></div></div><div id="btns"><button id="bmap">Harita</button><button id="bjour">Defter</button><button id="bsnd">Ses</button><button id="bset">Ayarlar</button></div></div>
 <div id="goal" class="hide"></div>
 <button id="act" class="hide"></button>
 <div id="pad" class="hide"><div><button data-k="left" aria-label="Sol"><svg viewBox="0 0 24 24"><path d="M17 3v18L4 12z"/></svg></button><button data-k="right" aria-label="Sağ"><svg viewBox="0 0 24 24"><path d="M7 3v18l13-9z"/></svg></button></div><div><button data-k="down" aria-label="Aşağı"><svg viewBox="0 0 24 24"><path d="M3 7h18l-9 13z"/></svg></button><button data-k="up" aria-label="Yukarı ya da zıpla"><svg viewBox="0 0 24 24"><path d="M3 17h18L12 4z"/></svg></button></div></div>
-<div id="title"><div><h1>Five Days <br>on Titanic</h1><p>1912. Beş gün. Yirmi filika. Bir şans.</p></div><div id="tb"><button class="go" id="bnew">Yeni oyun</button><button class="alt hide" id="bcont">Devam et</button><small>Telefonda düğmeler, PC'de yön tuşları ve E</small></div></div>
+<div id="title"><div><h1>Five Days <br>on Titanic</h1><p>1912. Beş gün. Yirmi filika. Bir şans.</p></div><div id="tb"><button class="go" id="bnew">Yeni oyun</button><button class="alt hide" id="bcont">Devam et</button><div class="tr"><button class="alt" id="bgal">Sonlar</button><button class="alt" id="bfact">Gerçek tarih</button><button class="alt" id="bset2">Ayarlar</button></div><small>Telefonda düğmeler, PC'de yön tuşları ve E</small></div></div>
 <div id="pick" class="hide"><h2>Sen kimsin?</h2><label>Adın<input id="nm" maxlength="14" autocomplete="off" placeholder="Boş bırakabilirsin"></label><div id="pc"><button id="pm"><canvas width="360" height="300"></canvas><h3>Gemi işçisi</h3><span>Titanic'i sen inşa ettin. Birikiminle Amerika'ya gidiyorsun. Kilitli kapıları iyi tanırsın.</span></button><button id="pf"><canvas width="360" height="300"></canvas><h3>Çocuk bakıcısı</h3><span>Zengin bir ailenin yanındasın. Bilette adın yok. Bir yolunu bulacaksın.</span></button></div></div>
 <div id="cap" class="hide"><p id="ct"></p><div><button class="q" id="cs">Hikâyeyi geç</button><button id="cn">Devam</button></div></div>
 <div id="dlg" class="hide" role="dialog"><div id="dtop"><canvas width="172" height="192"></canvas><div><div id="dname"></div><div id="drole"></div><p id="dtxt"></p></div></div><div id="dopt"></div></div>
 <div id="modal" class="hide"><div id="box"></div></div>
+<div id="night" class="hide"></div>
 <div id="toast" role="status"></div>
 <div id="fade"><div></div></div>
+<script src="i18n.js"></script>
+<script src="en.js"></script>
 <script src="art.js"></script>
 <script src="data.js"></script>
 <script src="ui.js"></script>
 <script src="story.js"></script>
 <script src="game.js"></script>
+<script src="extra.js"></script>
+<script src="events.js"></script>
 </body>
 </html>
