@@ -306,6 +306,9 @@ async function watch(scenes) { show('title', false); await scenes(); show('title
 async function cheat() {
   cheatGame(); sfx('good');
   const films = [
+    [L('Qulvaris introsu', 'Qulvaris intro'), () => replayIntro()],
+    [L('Titanic görüntüsü', 'Titanic footage'), async () => { if (!await film()) await watch(oldFilm); }],
+    [L('Anma listesi', 'Memorial list'), async () => { await memorial(); show('title'); }],
     [L('Erkek giriş hikâyesi', 'Shipbuilder\'s intro'), () => watch(() => introM())], [L('Kadın giriş hikâyesi', 'Nanny\'s intro'), () => { cheatGame('f'); return watch(() => introF()); }], [L('Rüya', 'The dream'), () => watch(() => cine(dreamScenes()))],
     ...[1, 2, 3, 4, 5].map(d => [`${d}. gün: gerçek tarih`, () => watch(() => history(d))]),
     [L('Çarpışma', 'The collision'), () => watch(() => cine(crashScenes(false)))], [L('Filikalar ve roketler', 'Boats and rockets'), () => watch(() => cine([{ d: XS.boats, x: '' }, { d: XS.dark, x: '' }, { d: XS.split, x: '' }]))],
@@ -325,5 +328,70 @@ function jump(day, g, sink) {
 }
 RX.push([/^(\d)\. gün: gerçek tarih$/, d => `Day ${d}: real history`], [/^(\d)\. güne git$/, d => `Go to day ${d}`], [/^(\d)\. güne git \(bakıcı\)$/, d => `Go to day ${d} (nanny)`]);
 
-for (const [a, b] of [['Yolcu Defteri', 'Passenger Ledger'], ['Oyun durdu. Saat bekliyor.', 'The game is paused. The clock waits.'], ['Devam et', 'Continue'], ['Kaydet', 'Save'], ['Ana menü', 'Main menu'], ['Zorluk', 'Difficulty'], ['Hile modu', 'Cheat mode'], ['Sinematikleri izle ya da bir güne atla. Bu modda oyun kaydedilmez.', 'Watch the cinematics or jump to a day. The game is not saved in this mode.'], ['Sinematikler', 'Cinematics'], ['Atla', 'Jump']]) EN.set(a, b);
+for (const [a, b] of [['Yolcu Defteri', 'Passenger Ledger'], ['Oyun durdu. Saat bekliyor.', 'The game is paused. The clock waits.'], ['Devam et', 'Continue'], ['Kaydet', 'Save'], ['Ana menü', 'Main menu'], ['Zorluk', 'Difficulty'], ['Hile modu', 'Cheat mode'], ['Sinematikleri izle ya da bir güne atla. Bu modda oyun kaydedilmez.', 'Watch the cinematics or jump to a day. The game is not saved in this mode.'], ['Sinematikler', 'Cinematics'], ['Bir Qulvaris Studios oyunu', 'A Qulvaris Studios game'], ['Atla', 'Jump']]) EN.set(a, b);
 translateAll();
+
+// ---------- Qulvaris introsu ve Titanic görüntüsü ----------
+// video/titanic.mp4 konursa introdan sonra sepya olarak oynar; dosya yoksa atlanır
+function film() {
+  return new Promise(done => {
+    const d = document.createElement('div'); d.id = 'film';
+    d.innerHTML = `<video src="video/titanic.mp4" muted autoplay playsinline></video><button>${L('Geç', 'Skip')}</button>`;
+    const v = d.firstChild;
+    let over = false;
+    const end = ok => { if (over) return; over = true; removeEventListener('keydown', key, true); d.remove(); done(ok); };
+    const key = e => { e.stopImmediatePropagation(); if (['Enter', ' ', 'Escape'].includes(e.key)) end(true); };
+    v.onended = () => end(true); v.onerror = () => end(false);
+    d.lastChild.onclick = () => end(true);
+    addEventListener('keydown', key, true); document.body.appendChild(d);
+    v.play?.().catch(() => {});
+  });
+}
+function replayIntro() {
+  return new Promise(done => {
+    const s = document.createElement('script'); s.src = 'intro.js'; s.dataset.tekrar = 'her';
+    s.onload = () => QulvarisIntro.bitince(done); s.onerror = () => done();
+    document.body.appendChild(s);
+  });
+}
+window.QulvarisIntro?.bitince(async () => { if (!await film() && onTitle()) await watch(oldFilm); });
+
+// ---------- sepya canlandırma (gerçek çekim değildir) ----------
+function grain(t) {
+  for (let i = 0; i < 90; i++) R(Math.random() * 800, Math.random() * 450, 2, 2, Math.random() < .5 ? 'rgba(255,255,255,.35)' : 'rgba(0,0,0,.4)');
+  for (let i = 0; i < 2; i++) if (Math.random() < .5) R(Math.random() * 800, 0, 1, 450, 'rgba(255,255,255,.3)');
+  R(0, 0, 800, 450, `rgba(0,0,0,${.04 + Math.random() * .08})`);
+}
+async function oldFilm() {
+  const scene = f => t => { sky(800, 450, 0); cloud(160 + t * 5, 70, 1); cloud(600 + t * 3, 110, .7); f(t); grain(t); };
+  cv.style.filter = 'sepia(1) contrast(1.1)';
+  try {
+    await cine([
+      { d: scene(t => { sea(300, 800, 150, t); ship(400, 330, .6, { t, name: 1 }); R(0, 400, 800, 50, '#4a3a2a'); for (let i = 0; i < 30; i++) person(20 + i * 27, 440, extraLook(i), { t: t + i, s: .75, pose: 'wave' }); }), f: 'horn', x: L('Canlandırma · Southampton, 10 Nisan 1912. Titanic rıhtımda.', 'Reconstruction · Southampton, 10 April 1912. Titanic at the quay.') },
+      { d: scene(t => { sea(300, 800, 150, t); ship(470 - t * 18, 332, .55, { t, name: 1 }); }), f: 'horn', x: L('Canlandırma · Halatlar çözülüyor, gemi ağır ağır açılıyor.', 'Reconstruction · The ropes are cast off and the ship slowly pulls away.') },
+      { d: scene(t => { sea(280, 800, 170, t); ship(400 - t * 9, 300, Math.max(.16, .34 - t * .012), { t }); }), x: L('Canlandırma · Açık deniz. Onu son kez uğurlayanlar el sallıyor.', 'Reconstruction · The open sea. Those seeing her off wave for the last time.') },
+    ]);
+  } finally { cv.style.filter = ''; }
+}
+
+// ---------- anma ----------
+async function memorial() {
+  const heads = [L('1. sınıf yolcuları', 'First class passengers'), L('2. sınıf yolcuları', 'Second class passengers'), L('3. sınıf yolcuları', 'Third class passengers'), L('Güverte mürettebatı', 'Deck crew'), L('Makine mürettebatı', 'Engineering crew'), L('Hizmet mürettebatı', 'Victualling crew'), L('Restoran çalışanları', 'Restaurant staff')];
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const n = DEAD.reduce((a, x) => a + x.length, 0);
+  show('title', false);
+  await modal((b, done) => {
+    html(b, `<h2>${L('Anısına', 'In memory')}</h2><p>${L(`15 Nisan 1912'de hayatını kaybedenler: ${n} isim.`, `Those who lost their lives on 15 April 1912: ${n} names.`)}<br><small>${L('Kaynak: Encyclopedia Titanica', 'Source: Encyclopedia Titanica')}</small></p>` + DEAD.map((list, i) => `<h3><span>${heads[i]}</span> (${list.length})</h3><ul class="dead">${list.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`).join('') + `<div class="row"><button class="go">${L('Kapat', 'Close')}</button></div>`);
+    b.scrollTop = 0; b.querySelector('.go').onclick = () => done(); mkeys = k => { if (k === 'Escape') done(); };
+  });
+}
+const epilogueCards = epilogue;
+epilogue = async function () { await epilogueCards(); await memorial(); };
+
+// telefonda dümene 5 kez hızlı dokun: hile ekranı
+let helmTaps = [], helmTurn = 0;
+$('helm').addEventListener('click', () => {
+  const now = performance.now(); helmTaps = [...helmTaps.filter(x => now - x < 3000), now];
+  $('helm').firstElementChild.style.transform = `rotate(${helmTurn += 72}deg)`;
+  if (helmTaps.length >= 5) { helmTaps = []; if (onTitle()) cheat(); }
+});
