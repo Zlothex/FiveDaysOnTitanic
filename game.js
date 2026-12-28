@@ -5,7 +5,7 @@ const SAVE = 'titanic-escape-1';
 const COAT = { m: { top: '#1d2740', vest: 0, brass: 1 }, f: { top: '#4a2f63', bot: '#4a2f63', apron: 0 } };
 const me = () => G?.items?.coat ? { ...LOOK[G.g], ...COAT[G.g] } : LOOK[G?.g || 'm'];
 function fresh(g, name) { return { g, name: name || (g === 'm' ? 'Thomas' : 'Clara'), plan: '', day: 1, clock: 750, money: 20, food: 80, energy: 90, rel: {}, met: {}, idx: {}, talked: {}, used: {}, items: {}, fl: {}, saved: {}, hid: Math.floor(Math.random() * 5) }; }
-const save = (tag = 'day') => { try { localStorage.setItem(SAVE, JSON.stringify({ G, tag })); } catch (e) { } };
+const save = (tag = 'day') => { if (G?.cheat) return; try { localStorage.setItem(SAVE, JSON.stringify({ G, tag })); } catch (e) { } };
 const load = () => { try { return JSON.parse(localStorage.getItem(SAVE)); } catch (e) { return null; } };
 function rel(k, v) { G.rel[k] = clamp((G.rel[k] || 0) + v, 0, 100); }
 const R0 = k => G.rel[k] || 0;
@@ -202,7 +202,7 @@ function press(k) {
 }
 const THP = [[2, 3200], [1, 3200], [1, 2000], [2, 2000], [3, 2000], [3, 900], [4, 900], [4, 3200], [3, 3200], [3, 2000], [2, 2000], [2, 380]];
 function upShip(dt) {
-  const slow = SK2 && depth(p.d, p.x) > 34 ? .5 : 1, v = (K.right - K.left) * (G.energy < 15 ? 180 : 285) * slow; if (p.st > 0) p.st -= dt; else p.x = clamp(p.x + v * dt, 325, 3875); if (v) p.f = Math.sign(v); p.mv = !!v && p.st <= 0; if (p.mv && T - lastStep > .28) { lastStep = T; sfx(slow < 1 ? 'splash' : 'step'); }
+  const slow = SK2 && depth(p.d, p.x) > 74 ? .38 : SK2 && depth(p.d, p.x) > 34 ? .6 : 1, v = (K.right - K.left) * (G.energy < 15 ? 180 : 285) * slow; if (p.st > 0) p.st -= dt; else p.x = clamp(p.x + v * dt, 325, 3875); if (v) p.f = Math.sign(v); p.mv = !!v && p.st <= 0; if (p.mv && T - lastStep > .28) { lastStep = T; sfx(slow < 1 ? 'splash' : 'step'); }
   if (G.way && G.way.d === p.d && Math.abs(G.way.a - p.x) < 60) { toast('Geldin: ' + G.way.n); G.way = null; }
   for (const e of EX) { if (!e.v) continue; e.x += e.v * e.f * dt * (SK2 ? 3 : 1); if (e.x > e.b) e.f = -1; if (e.x < e.a) e.f = 1; }
   if (chase) { const q = chase, w = THP[q.i]; q.t = (q.t || 0) + dt; if (q.st > 0) q.st -= dt; else if (!w) { chase = null; toast('Kaçtı! Yine kütüphaneye saklanmış olmalı.'); } else if (w[0] !== q.d) { q.from = q.d; q.d = w[0]; q.st = .5; q.i++; } else { const s = Math.sign(w[1] - q.x); q.f = s; q.x += s * (q.t < 8 ? 280 : 215) * dt; if (Math.abs(w[1] - q.x) < 6) q.i++; }
@@ -255,7 +255,7 @@ async function sinkSwim() {
   MODE = 'wait'; sfx('splash'); await fade('Buz gibi su', 'Gemi ayağının altından kayıyor...', 1200); unfade(); if (finnHelps()) { await say('finn', 'Buradayım! Küreği tut! Telin borcu ödendi!'); return ending(G.fl.hero ? 'hero' : 'raft'); } const v = G.items.vest, r = await mgMash('Yüz! Tahtaya ulaş!', v ? 'Can yeleğin seni tutuyor. Hızlı hızlı bas!' : 'Can yeleğin yok. Çok hızlı basmalısın!', { secs: v ? 11 : 9, decay: v ? .16 : .3, add: .05 + (G.fl.swim || 0) * .006 }); return ending(r.win ? (G.fl.hero ? 'hero' : 'raft') : 'lost');
 }
 function upSink(dt) {
-  const s = SK2; s.t += dt / s.dur; for (let i = 1; i <= 20; i++) if (s.t > s.bt[i].go) s.bt[i].drop += dt * 60; if (depth(p.d, p.x) > 74) { s.air -= dt / 7; if (s.air <= 0) return void drown(); } else s.air = Math.min(1, s.air + dt / 2);
+  const s = SK2; s.t += dt / s.dur; for (let i = 1; i <= 20; i++) if (s.t > s.bt[i].go) s.bt[i].drop += dt * 60; if (depth(p.d, p.x) > 74) { s.air -= dt / 9; if (s.air <= 0) return void drown(); } else s.air = Math.min(1, s.air + dt / 2);
   if (s.t >= .97) { s.t = .97; if (p.d === 0 && p.st <= 0) return void sinkSwim(); return void drown(); }
 }
 async function drown() { MODE = 'wait'; await ending('lost'); }
@@ -265,11 +265,11 @@ const ENDS = {
 async function ending(k) {
   MODE = 'wait'; const s = SK2, n = Object.keys(G.saved).length, e = ENDS[k], kids = !!G.saved.henry; SK2 = null; MODE = 'end'; hudShow(false); musicMode = 'day'; const sc = [{ d: e[1][0], x: e[1][1], f: 'splash' }];
   if (k !== 'lost') { sc.push({ d: S.dawn, f: 'horn', x: 'Şafakta bir gemi göründü. Battaniye, sıcak çorba ve sessizlik.' }); sc.push({ d: S.newyork, f: 'good', x: G.g === 'm' ? 'New York. Bir yıl sonra küçük bir atölye açtın. Yaptığın her teknede herkese yetecek kadar filika var.' : kids ? 'New York. Kendi okulunu açtın. İlk iki öğrencin Henry ve Lily oldu.' : 'New York. Kendi okulunu açtın. İlk ders: birbirimizin elini bırakmayız.' }); }
-  const secret = secretEnding(k); if (secret) sc.push(secret.scene); unlock(k, secret?.id); await cine(sc); const pts = (k === 'lost' ? 0 : 300) + (k === 'hero' ? 300 : 0) + n * 60 + G.money * 5 + (G.fl.letter ? 40 : 0) + (G.fl.belief === 2 ? 150 : 0);
+  const secret = secretEnding(k); if (secret) sc.push(secret.scene); unlock(k, secret?.id); await cine(sc); await epilogue(); const pts = (k === 'lost' ? 0 : 300) + (k === 'hero' ? 300 : 0) + n * 60 + G.money * 5 + (G.fl.letter ? 40 : 0) + (G.fl.belief === 2 ? 150 : 0);
   let r; while ((r = await modal((b, done) => { html(b, `<h2>${secret ? secret.title : e[0]}</h2><p>${['Kaptan sana gülmüştü.', 'Kaptan sana inanmamıştı.', 'Kaptan sana inandı.'][G.fl.belief || 0]} ${n ? `${n} kişiyi uyarıp kurtardın.` : 'Kimseyi uyaramadın.'} ${G.fl.letter ? 'Mektubun başka bir gemiyle eve ulaştı.' : ''}</p><h3>${pts} puan</h3><div class="row"><button class="go">Batış gecesini tekrar oyna</button><button class="alt">Ana menü</button><button class="alt">Fotoğraf albümü</button><button class="alt">Sonlar</button><button class="alt">Gerçek tarih</button></div>`); const q = b.querySelectorAll('button'); q[0].onclick = () => done(1); q[1].onclick = () => done(0); q[2].onclick = () => done(2); q[3].onclick = () => done(3); q[4].onclick = () => done(4); })) > 1) { if (r === 2) await showAlbum(); if (r === 3) await showGallery(); if (r === 4) await showFacts(); }
   r === 1 ? again() : toTitle();
 }
-function again() { const l = load(); if (l) G = l.G; G.saved = {}; beginSink(); }
+function again() { const l = G.cheat ? null : load(); if (l) G = l.G; G.saved = {}; beginSink(); }
 function toTitle() { MODE = 'title'; SK2 = null; hudShow(false); show('title'); show('bcont', !!load()); musicMode = ''; }
 
 // ---------- Gemi çizimi ----------
@@ -293,6 +293,7 @@ function drawShip2() {
     for (const s of SX) if (vis(s - 100, s + 100)) { c.save(); c.beginPath(); c.rect(s - 100, y - (d ? 0 : 10), 200, 228); c.clip(); ROOMS.stair(s - 100, y, 200, f, T, n, li, d, s === 2000); c.restore(); if (SK2 && d === 2 && s !== 3200 && !SK2.gate[s]) for (let i = 0; i < 9; i++) R(s - 80 + i * 20, f - 100, 4, 100, '#2d2a2c'); }
     const a = Math.max(L, 300), b = Math.min(Rr, 3900); if (b > a) { R(a, f, b - a, 14, d === 5 ? '#17191e' : '#6e4a2c'); R(a, f, b - a, 3.5, '#c99a62'); R(a, f + 11, b - a, 3, '#2d1c10'); } if (d) for (const x of [300, 3900]) if (vis(x - 8, x + 8)) R(x - 7, y - 14, 14, DH, '#17191e');
   }
+  huntBack(vis);
   // insanlar
   for (const e of EX) { if (!vis(e.x - 30, e.x + 30) || (SK2 && depth(e.d, e.x) > 20)) continue; const f = FL(e.d); if (f < U || f > D + 100) continue; person(e.x, f, e.k, { t: T, dir: e.f, ph: e.v ? T * (SK2 ? 13 : 6) + e.x * .0 : null, vest: SK2 && e.d < 3 }); }
   for (const k in NPC) { const q = NPC[k]; if (!vis(q.x - 90, q.x + 90) || (SK2 && (G.saved[k] || (k !== 'kaptan' && depth(q.d, q.x) > 90)))) continue; const f = FL(q.d), dir = p.x < q.x ? -1 : 1, o = { t: T, dir }; if (k === 'finn') o.pose = 'play'; if (k === 'burke') o.pose = 'shovel'; if (k === 'odette' && Math.sin(T * .7) > .3) o.pose = 'dance'; if (k === 'henry') { person(q.x - 18, f, LOOK.henry, o); person(q.x + 20, f, LOOK.lily, { ...o, pose: 'dance' }); } else person(q.x, f, LOOK[k], o); if (k === 'nilsen' && (G.day !== 2 || G.fl.elsie)) person(q.x + 34, f, LOOK.elsie, { t: T, dir: -1 }); }
@@ -300,7 +301,9 @@ function drawShip2() {
   if (!SK2 && G.day === 3 && G.fl.theft && !G.fl.caught && !chase) person(3700, FL(2), LOOK.thief, { t: T }); if (chase) person(chase.x, FL(chase.d) + (chase.st > 0 ? (chase.from - chase.d) * DH * chase.st / .5 : 0), LOOK.thief, { ph: T * 14, dir: chase.f || 1 });
   if (!SK2 && G.day === 4 && !G.fl.fire && vis(3300, 3900)) for (let i = 0; i < 9; i++) { const x = 3340 + i * 62, h = 30 + Math.sin(T * 9 + i * 2) * 12; P([x - 15, FL(5), x, FL(5) - h, x + 15, FL(5)], '#ff7a2a'); P([x - 7, FL(5), x, FL(5) - h * .6, x + 7, FL(5)], '#ffd56a'); }
   const fol = []; if (G.day === 2 && G.fl.found && !G.fl.elsie) fol.push('elsie'); if (SK2?.kids) fol.push('henry', 'lily'); fol.forEach((k, i) => person(p.x - p.f * (34 + i * 28), py, LOOK[k], { t: T, dir: p.f, ph: p.mv ? T * 15 + i : null }));
+  if (G.fl.withSam && !p.hid) person(p.x - p.f * 32, py, LOOK.boy, { t: T, dir: p.f, ph: p.mv ? T * 15 : null });
   person(p.x, py, me(), { t: T, dir: p.f, ph: p.mv ? T * 12 : null, vest: SK2 && G.items.vest });
+  huntFront(py, vis);
   // su
   if (SK2) { const s0 = surf(L - 60), s1 = surf(Rr + 60); if (Math.max(s0, s1) > U && Math.min(s0, s1) < D + 300) { c.globalAlpha = .7; c.fillStyle = '#176a74'; c.beginPath(); c.moveTo(L - 60, D + 900); const N = 40; for (let i = 0; i <= N; i++) { const x = lerp(L - 60, Rr + 60, i / N); c.lineTo(x, surf(x) + Math.sin(x * .03 + T * 3) * 4); } c.lineTo(Rr + 60, D + 900); c.fill(); c.globalAlpha = .8; c.strokeStyle = '#c9f0ee'; c.lineWidth = 3; c.beginPath(); for (let i = 0; i <= N; i++) { const x = lerp(L - 60, Rr + 60, i / N); c.lineTo(x, surf(x) + Math.sin(x * .03 + T * 3) * 4); } c.stroke(); c.globalAlpha = 1; } if (flick) R(L - 300, U - 300, Rr - L + 600, D - U + 900, 'rgba(2,14,18,.55)'); }
   // işaretler
@@ -311,7 +314,7 @@ function drawShip2() {
   c.restore();
   // oda adı
   if (!SK2 || p.d) { const r = MAP[p.d].find(r => p.x >= r[2] && p.x < r[2] + r[3]), nm = r ? r[1] : SX.some(s => Math.abs(s - p.x) < 100) ? (Math.abs(p.x - 2000) < 100 ? 'Büyük Merdiven' : 'Merdiven') : DECKS[p.d]; if (nm !== p.nm) { p.nm = nm; p.nt = T; } if (T - p.nt < 2.2 && !busy) { c.globalAlpha = clamp(2.2 - (T - p.nt), 0, 1); const ny = H * (pt ? .27 : .2), nw = nm.length * 15 + 40; RR(W / 2 - nw / 2, ny - 30, nw, 44, 10, '#0b2f37'); TX(nm, W / 2, ny, '#f6eedb', 25, 'Limelight'); c.globalAlpha = 1; } }
-  if (SK2 && SK2.air < 1) { c.globalAlpha = .55 * (1 - SK2.air); R(0, 0, W, H, '#021217'); c.globalAlpha = 1; RR(W / 2 - 80, H * .3, 160, 14, 7, '#0b2f37'); RR(W / 2 - 78, H * .3 + 2, 156 * Math.max(0, SK2.air), 10, 5, '#9fe0e0'); TX('Nefes', W / 2, H * .3 - 8, '#fff', 17); }
+  fxShip();
 }
 const tanA2 = () => SK2 ? tanA() : 0;
 

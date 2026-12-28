@@ -46,7 +46,7 @@ function diaryPage() {
   const m = G.money - s.money; l.push(m > 0 ? `Kesem ${m} şilin ağırlaştı.` : m < 0 ? `Bugün ${-m} şilin harcadım.` : 'Kesem sabahki gibi.');
   return { day: G.day, l };
 }
-const pageHtml = d => `<h3>${d.day}. gün</h3>` + d.l.map(x => `<p>${x}</p>`).join('');
+let pageHtml = d => `<h3>${d.day}. gün</h3>` + d.l.map(x => `<p>${x}</p>`).join('');
 async function diary() {
   const d = diaryPage(); G.diary = [...(G.diary || []).filter(x => x.day !== d.day), d];
   await modal((b, done) => { html(b, `<h2>Günlüğüm</h2>${pageHtml(d)}<div class="row"><button class="go">Sayfayı çevir</button></div>`); b.querySelector('button').onclick = () => done(); mkeys = k => { if (k === 'Enter' || k === ' ') done(); }; });
@@ -66,7 +66,7 @@ function secretEnding(k) {
   if (G.g === 'f' && G.saved.henry && R0('ashford') >= 50 && R0('henry') >= 50) return { id: 'family', title: 'Artık aileden birisin', scene: { d: S.newyork, f: 'good', x: 'Leydi Ashford elini tuttu: "Sen artık bakıcı değil, ailemizsin." Okulunun ilk bursunu onlar verdi.' } };
   return null;
 }
-function unlock(k, secret) { const s = new Set(store('fd-ends') || []); s.add(k); if (secret) s.add(secret); store('fd-ends', [...s]); store('fd-facts', 1); }
+function unlock(k, secret) { if (G?.cheat) return; const s = new Set(store('fd-ends') || []); s.add(k); if (secret) s.add(secret); store('fd-ends', [...s]); store('fd-facts', 1); }
 function showGallery() {
   const s = store('fd-ends') || [];
   return modal((b, done) => { html(b, `<h2>Sonlar</h2><p>${s.length}/${ENDLIST.length} son açıldı.</p>${ENDLIST.map(([k, n]) => `<div class="fact"><b>${s.includes(k) ? n : '???'}</b><br>${HINTS[k]}</div>`).join('')}<div class="row"><button class="go">Kapat</button></div>`); b.querySelector('button').onclick = () => done(); mkeys = k => { if (k === 'Escape') done(); }; });
@@ -108,7 +108,7 @@ async function settings() {
   setOpen = false;
 }
 $('bset').onclick = settings; $('bset2').onclick = settings;
-addEventListener('keydown', e => { if (e.key === 'Escape' && !mkeys && !dkeys) settings(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !mkeys && !dkeys) { e.stopImmediatePropagation(); pause(); } }, true);
 
 // ---------- Kol (Xbox / PlayStation) ----------
 const PAD = { on: false, prev: [], ax: 0, f: 0, moved: false };
@@ -150,14 +150,14 @@ function pollPad() {
       if (MODE === 'ship') { if (hit(3)) openMap(); if (hit(8)) openJournal(); }
     }
   }
-  if (hit(9)) { if (setOpen) mkeys?.('Escape'); else settings(); }
+  if (hit(9)) { if (setOpen || pauseOpen) mkeys?.('Escape'); else pause(); }
   PAD.prev = now;
 }
 pollPad();
 
 // ---------- Gün içinde otomatik kayıt ----------
 function autosave() {
-  if (!G || busy || SK2) return;
+  if (!G || G.cheat || busy || SK2) return;
   if (MODE === 'ship' && p.st <= 0) store(SAVE, { G, tag: 'day', pos: [p.d, p.x] });
   if (MODE === 'street') store(SAVE, { G, tag: 'street', st: { x: ST.x, clock: ST.clock, used: ST.used } });
 }
