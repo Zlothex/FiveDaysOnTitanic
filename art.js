@@ -159,6 +159,8 @@ function ship(x, y, s, o = {}) { // boy 940, su hattı y
   P([-445, 2, 401, 2, 398, 16, -440, 16], '#a5342a');
   for (let i = 0; i < 48; i++) { O(-405 + i * 17, -42, 2.6, lit && rnd(i + 2) > .25 ? '#ffdf8a' : '#6e8b90'); if (i < 46) O(-398 + i * 17, -24, 2.6, lit && rnd(i + 60) > .3 ? '#ffdf8a' : '#6e8b90'); }
   if (o.name) TX('TITANIC', -385, -52, '#f3ead3', 13, 'Limelight');
+  // kıç tarafı: geminin adı ve bağlı olduğu liman
+  R(347, -55, 86, 34, '#17191e'); c.save(); c.translate(390, 0); if (o.flip) c.scale(-1, 1); TX('TITANIC', 0, -40, '#f3ead3', 15, 'Limelight'); TX('LIVERPOOL', 0, -26, '#f3ead3', 12, 'Limelight'); c.restore();
   c.restore();
 }
 function iceberg(x, y, s, n = 1) {

@@ -141,6 +141,13 @@ h1,h2,h3{font-family:Limelight,Georgia,serif;font-weight:400;margin:0;line-heigh
 #helm svg{width:100%;height:100%;display:block;transition:transform .2s}
 @media(pointer:coarse){#helm{display:block}}
 .dead{columns:2 190px;column-gap:14px;font-size:14px;line-height:1.5;margin:4px 0 14px;padding:0;list-style:none}.dead li{break-inside:avoid}
+#mourn{position:absolute;left:calc(10px + var(--sl));top:calc(10px + var(--st));width:172px;display:grid;justify-items:center;gap:4px;padding:8px;border-radius:10px;background:rgba(5,8,10,.82);border:1.5px solid var(--brass);color:#f6eedb;text-align:center;line-height:1.25}
+#mourn svg{width:56px;height:64px}#mourn b,#mourn small{display:block}#mourn b{font-size:14px}#mourn small{font-size:12px;font-weight:500}
+#mourn .fl{animation:flag 3.2s ease-in-out infinite;transform-origin:10px 39px}@keyframes flag{50%{transform:skewY(5deg)}}
+@media(max-width:700px){#mourn{position:static;width:min(320px,100%);grid-template-columns:44px 1fr;align-items:center;text-align:left}#mourn svg{width:44px;height:50px}}
+#upd{position:fixed;inset:0;z-index:2147483600;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:20px;background:radial-gradient(circle at 50% 35%,#17535a,#07242c);color:#f6eedb}
+#upd .hw{font-size:64px;line-height:1;color:var(--brass);animation:spin 2.4s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+#upd .bar2{width:min(320px,80vw);height:12px;border:1.5px solid var(--brass);border-radius:999px;overflow:hidden}#upd .bar2 b{display:block;height:100%;background:var(--brass);animation:load 2.5s ease-in-out forwards}@keyframes load{from{width:5%}to{width:100%}}
 </style>
 </head>
 <body>
@@ -150,7 +157,7 @@ h1,h2,h3{font-family:Limelight,Georgia,serif;font-weight:400;margin:0;line-heigh
 <div id="goal" class="hide"></div>
 <button id="act" class="hide"></button>
 <div id="pad" class="hide"><div><button data-k="left" aria-label="Sol"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button data-k="right" aria-label="Sağ"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><div><button data-k="down" aria-label="Aşağı"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button><button data-k="up" aria-label="Yukarı ya da zıpla"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button></div></div>
-<div id="title"><button id="helm" aria-label="Dümen"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="24" cy="24" r="14"/><circle cx="24" cy="24" r="4"/><path d="M24 3v17M24 28v17M3 24h17M28 24h17M9 9l12 12M27 27l12 12M39 9L27 21M21 27L9 39"/></g></svg></button><div><h1>Five Days <br>on Titanic</h1><p>1912. Beş gün. Yirmi filika. Bir şans.</p></div><div id="tb"><button class="go" id="bnew">Yeni oyun</button><button class="alt hide" id="bcont">Devam et</button><div class="tr"><button class="alt" id="bgal">Sonlar</button><button class="alt" id="bfact">Gerçek tarih</button><button class="alt" id="bset2">Ayarlar</button></div><small>Telefonda düğmeler, PC'de yön tuşları ve E</small></div><div id="ver"><span>Bir Qulvaris Studios oyunu</span> · v1.1</div></div>
+<div id="title"><button id="helm" aria-label="Dümen"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="24" cy="24" r="14"/><circle cx="24" cy="24" r="4"/><path d="M24 3v17M24 28v17M3 24h17M28 24h17M9 9l12 12M27 27l12 12M39 9L27 21M21 27L9 39"/></g></svg></button><div><h1>Five Days <br>on Titanic</h1><p>1912. Beş gün. Yirmi filika. Bir şans.</p></div><div id="tb"><button class="go" id="bnew">Yeni oyun</button><button class="alt hide" id="bcont">Devam et</button><div class="tr"><button class="alt" id="bgal">Sonlar</button><button class="alt" id="bfact">Gerçek tarih</button><button class="alt" id="bset2">Ayarlar</button></div><small>Telefonda düğmeler, PC'de yön tuşları ve E</small></div><div id="ver"><span>Bir Qulvaris Studios oyunu</span> · v1.2</div></div>
 <div id="pick" class="hide"><h2>Sen kimsin?</h2><label>Adın<input id="nm" maxlength="14" autocomplete="off" placeholder="Boş bırakabilirsin"></label><div id="pc"><button id="pm"><canvas width="360" height="300"></canvas><h3>Gemi işçisi</h3><span>Titanic'i sen inşa ettin. Birikiminle Amerika'ya gidiyorsun. Kilitli kapıları iyi tanırsın.</span></button><button id="pf"><canvas width="360" height="300"></canvas><h3>Çocuk bakıcısı</h3><span>Zengin bir ailenin yanındasın. Bilette adın yok. Bir yolunu bulacaksın.</span></button></div></div>
 <div id="cap" class="hide"><p id="ct"></p><div><button class="q" id="cs">Hikâyeyi geç</button><button id="cn">Devam</button></div></div>
 <div id="dlg" class="hide" role="dialog"><div id="dtop"><canvas width="172" height="192"></canvas><div><div id="dname"></div><div id="drole"></div><p id="dtxt"></p></div></div><div id="dopt"></div></div>
@@ -171,5 +178,7 @@ h1,h2,h3{font-family:Limelight,Georgia,serif;font-weight:400;margin:0;line-heigh
 <script src="names.js"></script>
 <script src="more.js"></script>
 <script src="mobile.js"></script>
+<script src="ads.js"></script>
+<script src="update.js"></script>
 </body>
 </html>

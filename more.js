@@ -308,6 +308,7 @@ async function cheat() {
   const films = [
     [L('Qulvaris introsu', 'Qulvaris intro'), () => replayIntro()],
     [L('Titanic görüntüsü', 'Titanic footage'), async () => { if (!await film()) await watch(oldFilm); }],
+    [L('15 Nisan bayrağı (önizleme)', '15 April flag (preview)'), async () => { mourning(true); show('title'); }],
     [L('Anma listesi', 'Memorial list'), async () => { await memorial(); show('title'); }],
     [L('Erkek giriş hikâyesi', 'Shipbuilder\'s intro'), () => watch(() => introM())], [L('Kadın giriş hikâyesi', 'Nanny\'s intro'), () => { cheatGame('f'); return watch(() => introF()); }], [L('Rüya', 'The dream'), () => watch(() => cine(dreamScenes()))],
     ...[1, 2, 3, 4, 5].map(d => [`${d}. gün: gerçek tarih`, () => watch(() => history(d))]),
@@ -385,8 +386,6 @@ async function memorial() {
     b.scrollTop = 0; b.querySelector('.go').onclick = () => done(); mkeys = k => { if (k === 'Escape') done(); };
   });
 }
-const epilogueCards = epilogue;
-epilogue = async function () { await epilogueCards(); await memorial(); };
 
 // telefonda dümene 5 kez hızlı dokun: hile ekranı
 let helmTaps = [], helmTurn = 0;

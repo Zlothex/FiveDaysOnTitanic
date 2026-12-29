@@ -123,7 +123,7 @@ let padLayer = null;
 function pollPad() {
   requestAnimationFrame(pollPad);
   let pads = []; try { pads = [...(navigator.getGamepads?.() || [])]; } catch (e) { return; }
-  const g = pads.find(x => x && x.connected); if (!g || document.querySelector('#qv:not(.out),#film')) return;
+  const g = pads.find(x => x && x.connected); if (!g || document.querySelector('#qv:not(.out),#film,#adwait')) return;
   const now = g.buttons.map(b => b.pressed), ax = Math.abs(g.axes[0]) > .45 ? Math.sign(g.axes[0]) : 0, ay = Math.abs(g.axes[1]) > .6 ? Math.sign(g.axes[1]) : 0;
   now[14] = now[14] || ax < 0; now[15] = now[15] || ax > 0; now[12] = now[12] || ay < 0; now[13] = now[13] || ay > 0;
   const hit = i => now[i] && !PAD.prev[i];
