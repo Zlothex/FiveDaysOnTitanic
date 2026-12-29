@@ -64,6 +64,8 @@ const thingsLife = things;
 things = function () {
   const a = thingsLife(); if (SK2 || !G) return a;
   if (needGift() && G.g === 'f') { const [d, x] = cabin(); a.push({ d, x: x + 40, n: T2('Kapıdaki kaptanla konuş', 'Speak to the captain at the door'), pr: 4, f: giftScene }); }
+  if (capInCabin()) { const k = a.find(t => t.d === NPC.kaptan.d && t.x === NPC.kaptan.x); if (k) k.n = T2('Kaptanın kapısını çal', 'Knock on the captain\'s door'); }
+  if (capDining()) { const i = a.findIndex(t => t.d === NPC.kaptan.d && t.x === NPC.kaptan.x); if (i >= 0) a.splice(i, 1); }
   const m = mealNow(); if (m) a.push({ d: 3, x: 1425, n: T2('Sofraya otur', 'Sit down to eat'), pr: 4, f: () => eatAtTable(m) });
   return a;
 };
@@ -143,7 +145,7 @@ huntBack = function (vis) {
     for (const q of diners) if (q.wait <= 0) person(q.x, f, q.k, { t: T, dir: q.mv ? Math.sign(q.to - q.x) : (q.to % 100 ? -1 : 1), ph: q.mv ? T * 9 : null, pose: q.mv ? '' : 'sit' });
     const table = (x0, w, fancy) => { R(x0 + 12, f - 36, 6, 36, '#5f3c22'); R(x0 + w - 18, f - 36, 6, 36, '#5f3c22'); RR(x0, f - 42, w, 12, 3, '#fbf6ea'); if (diners.length || fancy) for (let x = x0 + 20; x < x0 + w - 10; x += 34) { E(x, f - 43, 10, 3, '#e8e2d2'); E(x, f - 46, 6, 3.5, ['#c97a3a', '#a5342a', '#d9b04a'][(x / 34 | 0) % 3]); } if (fancy) for (let x = x0 + 30; x < x0 + w; x += 60) { R(x, f - 60, 3, 16, '#e8d9b0'); O(x + 1.5, f - 63, 3.5, '#ffd56a'); } };
     table(1130, 250); table(1480, 200);
-    if (G.day === 4 && pendingList().some(s => s.no === 20)) { person(1760, f, LOOK.kaptan, { t: T, dir: 1, pose: 'sit' }); table(1710, 170, true); }
+    if (capDining()) { person(1760, f, LOOK.kaptan, { t: T, dir: 1, pose: 'sit' }); table(1710, 170, true); }
   }
 };
 
@@ -179,3 +181,55 @@ SPOTS.push(
 // eski kayıtlarda saat ve pusula alanları
 EN.set('Gitmek istediğin yere dokun, pusulan o yeri gösterir.', 'Tap where you want to go and your compass will point there.');
 EN.set('Pusula', 'Compass');
+
+// ----- son gece: kaptan Köşkünde, uyarmak için oraya gidilir -----
+const NIGHT5 = 1260;
+// kaptanın kendi kamarası: köprüdeki kapının ardında, son gece orada
+const DOOR_X = 355, BRIDGE_X = 430;
+const capInCabin = () => !!G && !SK2 && G.day === 5 && G.clock >= NIGHT5;
+const capHome = () => { NPC.kaptan.x = capInCabin() ? DOOR_X : BRIDGE_X; };
+const huntDoor = huntBack;
+huntBack = function (vis) {
+  huntDoor(vis); if (SK2 || !G || !vis(320, 400)) return; const f = FL(0), lit = capInCabin();
+  RR(326, f - 112, 58, 112, 6, '#5f3c22'); RR(332, f - 106, 46, 106, 4, '#8a5a30'); O(370, f - 52, 4, '#e8c35a'); O(355, f - 84, 11, '#c9a24e'); O(355, f - 84, 7, lit ? '#ffd56a' : '#35525a'); if (lit) glow(355, f - 84, 46, '#ffd98a', .5);
+  RR(308, f - 134, 94, 17, 4, '#c9a24e'); TX(T2('KAPTAN', 'CAPTAIN'), 355, f - 121, '#3a2414', 13);
+};
+const lastDay = () => !!G && !SK2 && G.day === 5 && !G.fl.told;
+const capNight = () => lastDay() && G.clock >= NIGHT5;
+const questNight = quest;
+quest = function () {
+  if (lastDay() && !needGift()) {
+    capHome(); if (capNight()) return { x: T2('<b>Gece oldu. Kaptanı uyar!</b> Kamarasına git, en üst güvertede.', '<b>Night has fallen. Warn the captain!</b> Go to his cabin on the top deck.'), d: NPC.kaptan.d, a: NPC.kaptan.x };
+    const s = pendingList()[0]; if (s) { const [d, a] = posOf(s); return { x: `<b>${T2('Görev', 'Quest')}:</b> ${tr(s.goal)}`, d, a }; }
+  }
+  return questNight();
+};
+const talkNight = talk;
+talk = async function (k) {
+  if (k === 'kaptan' && lastDay()) {
+    if (!capNight()) { const s = pendingList().find(x => x.at === 'kaptan'); if (s) return runStep(s); return say('kaptan', T2('Şimdi vardiyadayım, evlat. Ne anlatacaksan gece kamarama gel.', 'I am on watch now. Whatever it is, come to my cabin tonight.')); }
+    await cine([{ d: cabinScene(), f: 'talk', x: T2('Kaptanın kamarası, gece. Lamba yanıyor, haritalar açık. Kaptan başını kaldırıyor.', 'The captain\'s cabin at night. A lamp burns over the charts. He looks up.') }]);
+  }
+  return talkNight(k);
+};
+function cabinScene() {
+  return t => {
+    R(0, 0, 800, 450, '#3a2a1c'); for (let i = 0; i < 12; i++) R(i * 70, 0, 3, 340, 'rgba(0,0,0,.25)'); R(0, 340, 800, 110, '#241810');
+    for (let i = 0; i < 3; i++) { RR(80 + i * 130, 60, 100, 110, 14, '#061722'); for (let j = 0; j < 8; j++) O(90 + i * 130 + rnd(i * 9 + j) * 80, 70 + rnd(j + 3) * 80, 1.3, '#fff'); R(128 + i * 130, 60, 4, 110, '#8a5a30'); }
+    R(590, 290, 190, 24, '#f3ead3'); R(590, 314, 190, 46, '#7a2f2a'); R(770, 220, 18, 140, '#5f3c22'); RR(720, 268, 52, 26, 10, '#fff'); R(590, 360, 10, 16, '#5f3c22'); R(770, 360, 10, 16, '#5f3c22');
+    glow(400, 230, 260, '#ffd98a', .4 + Math.sin(t * 7) * .02);
+    person(330, 372, LOOK.kaptan, { t, s: 2.1, dir: t > 1.6 ? 1 : -1 }); person(lerp(860, 520, clamp(t / 1.4, 0, 1)), 392, me(), { t, s: 2, dir: -1, ph: t < 1.4 ? t * 8 : null });
+    R(150, 300, 260, 16, '#8a5a30'); R(165, 316, 12, 70, '#5f3c22'); R(385, 316, 12, 70, '#5f3c22'); P([180, 300, 340, 300, 326, 282, 196, 282], '#f3e6c4'); LN(210, 292, 300, 289, '#5a4a32', 2); R(362, 262, 6, 38, '#c9a24e'); E(365, 260, 18, 11, '#ffd56a');
+  };
+}
+// gece olunca kaptan Köşküne çekilir; uyarmadan saat 23:30'u geçmez
+let nightShown = 0;
+setInterval(() => {
+  if (!lastDay() || MODE !== 'ship' || busy || !p || p.st > 0) return;
+  if (G.clock >= NIGHT5) { if (nightShown !== G) { nightShown = G; toast(T2('Gece oldu. kamarasına çekildi.', 'Night has fallen. The captain is in his cabin.')); } return; }
+  if (!pending()) { nightShown = G; fade(T2('Gece oluyor', 'Night falls'), T2('Kaptan kamarasına çekildi. Rüyanı anlatmak için yanına git.', 'The captain has retired to his cabin. Go and tell him your dream.'), 1800).then(() => { G.clock = 1275; unfade(); sfx('bell'); }); }
+}, 600);
+const stepNight = step;
+step = function (dt) { if (G) capHome(); stepNight(dt); if (lastDay()) G.clock = Math.min(G.clock, 1410); };
+// kaptanın sofrası yalnızca görev sırasında; o sırada köprüde değil, masada
+const capDining = () => !!G && !SK2 && G.day === 4 && pendingList().some(s => s.no === 20 && Array.isArray(s.at));
