@@ -10,7 +10,7 @@ for (const k in MORE) NPC[k].small.push(MORE[k]);
 SPOTS.push(
   { d: 5, x: 1855, hid: 1, n: 'Gizli geçit: yukarı tırman', f: async () => { if (!G.fl.pass) { G.fl.pass = 1; await say(null, 'Kazanların arkasında dar bir demir merdiven var. Posta odasına çıkıyor!'); } p.d = 4; p.x = 2140; sfx('step'); } },
   { d: 4, x: 2140, hid: 1, c: () => G.fl.pass, n: 'Gizli geçit: kazan dairesine in', f: async () => { p.d = 5; p.x = 1855; sfx('step'); } },
-  { d: 5, x: 345, hid: 1, n: 'Saklı sandık', f: async () => { if (G.fl.chest) return toast('Sandık boş.'); G.fl.chest = 1; G.items.compass = 1; earn(6); await say(null, 'Tozlu bir sandık! İçinde altı şilin ve pirinç bir pusula var. Kapağında yazıyor: "Eve dönebilesin diye."'); } });
+  { d: 5, x: 345, hid: 1, n: 'Saklı sandık', f: async () => { if (G.fl.chest) return toast('Sandık boş.'); G.fl.chest = 1; G.items.watch = 1; earn(6); await say(null, 'Tozlu bir sandık! İçinde altı şilin ve pirinç bir cep saati var. Kapağında yazıyor: "Eve dönebilesin diye."'); } });
 const FIRST = ['Restoranda ye', 'Kart oyna', 'Piyano çal'];
 for (const s of SPOTS) if (FIRST.includes(s.n)) { const f = s.f; s.f = async x => { if (!G.items.coat) { sfx('bad'); return void say({ n: 'Görevli', look: LOOK.grant }, 'Bu kılıkla birinci sınıfa giremezsin! Mağazadan düzgün bir ceket al, sonra gel.'); } await f(x); }; }
 const finnHelps = () => G.fl.string && G.saved.finn;
@@ -128,9 +128,10 @@ function pollPad() {
   now[14] = now[14] || ax < 0; now[15] = now[15] || ax > 0; now[12] = now[12] || ay < 0; now[13] = now[13] || ay > 0;
   const hit = i => now[i] && !PAD.prev[i];
   if (now.some(Boolean)) { PAD.on = true; if (AC?.state === 'suspended') AC.resume(); }
-  const l = layer(), mini = l === $('modal') && $('box').querySelector('.big,.lanes');
+  const l = layer(), mini = l === $('modal') && $('box').querySelector('.big,.lanes,.anim');
   if (mini) { // mini oyun
     if ($('box').querySelector('.lanes')) { if (hit(14) || hit(2)) mkeys?.('ArrowLeft'); if (hit(0) || hit(13) || hit(12)) mkeys?.('ArrowDown'); if (hit(15) || hit(1)) mkeys?.('ArrowRight'); }
+    else if ($('box').querySelector('.anim')) { if (hit(14) || hit(2)) mkeys?.('ArrowLeft'); if (hit(15) || hit(1)) mkeys?.('ArrowRight'); if (hit(0)) mkeys?.(' '); }
     else if (hit(0) || hit(2)) mkeys?.(' ');
   } else if (l) { // menü
     const list = focusables(l);
@@ -147,7 +148,7 @@ function pollPad() {
       if (now[14] !== PAD.prev[14]) K.left = now[14] ? 1 : 0; if (now[15] !== PAD.prev[15]) K.right = now[15] ? 1 : 0;
       if (hit(12)) press('up'); if (hit(13)) press('down');
       if (hit(0)) press(MODE === 'street' ? (near ? 'act' : 'up') : 'act'); if (hit(2)) press('act');
-      if (MODE === 'ship') { if (hit(3)) openMap(); if (hit(8)) openJournal(); }
+      if (MODE === 'ship') { if (hit(3)) openMap(); if (hit(8)) openJournal(); if (hit(4) || hit(5)) toggleCompass(); }
     }
   }
   if (hit(9)) { if (setOpen || pauseOpen) mkeys?.('Escape'); else pause(); }

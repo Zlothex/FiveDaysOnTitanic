@@ -226,7 +226,7 @@ const DIDS = {
   letter: L('Eve bir mektup yazdım. Bazı cümleleri üç kez sildim.', 'I wrote a letter home. I struck out some sentences three times.'),
   plan: L('Geminin planlarına uzun uzun baktım; hangi kapının nereye açıldığını ezberledim.', 'I pored over the ship\'s plans and learned which door leads where.'),
   pass: L('Kazanların arkasında kimsenin bilmediği bir merdiven keşfettim.', 'Behind the boilers I discovered a ladder nobody knows about.'),
-  chest: L('Ambarda tozlu bir sandık açtım; içindeki pusula cebimde.', 'I opened a dusty chest in the hold; its compass is in my pocket.'),
+  chest: L('Ambarda tozlu bir sandık açtım; içindeki cep saati artık bende.', 'I opened a dusty chest in the hold; its pocket watch is mine now.'),
   string: L('Finn\'e yeni bir keman teli götürdüm; gözleri parladı.', 'I brought Finn a new fiddle string; his eyes lit up.'),
 };
 const EVS = {
